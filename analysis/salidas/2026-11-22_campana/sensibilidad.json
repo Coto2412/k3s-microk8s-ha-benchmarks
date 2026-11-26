@@ -1,0 +1,31 @@
+{
+ "modelo_mixto": {
+  "ajustado": false,
+  "motivo": "no convergió con jornada fija ni aleatoria"
+ },
+ "sobrecosto_reposo": [
+  {
+   "metrica": "sobrecosto_reposo_W",
+   "n_bloques": 8,
+   "media_k3s": 2.698625,
+   "media_microk8s": 2.768125,
+   "dif_media": 0.06949999999999995,
+   "wilcoxon_p": 0.078125,
+   "wilcoxon_metodo": "exacto",
+   "t_p": 0.036802241068947035,
+   "t_ic95": [
+    0.005648889909447868,
+    0.13335111009055203
+   ],
+   "hl": 0.0784999999999999,
+   "hl_ic": [
+    -0.0030000000000001137,
+    0.12400000000000011
+   ],
+   "hl_nivel": 0.9453,
+   "wilcoxon_p_holm": 0.078125,
+   "significativa": false,
+   "familia": "sensibilidad_sobrecosto_reposo"
+  }
+ ]
+}

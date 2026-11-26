@@ -1,0 +1,41 @@
+{
+    "metrics": {
+        "data_sent": {
+            "count": 0,
+            "rate": 0
+        },
+        "data_received": {
+            "count": 0,
+            "rate": 0
+        },
+        "iteration_duration": {
+            "max": 1001.381522,
+            "p(90)": 1001.0660753000001,
+            "p(95)": 1001.1120191,
+            "avg": 1000.6620828916663,
+            "min": 1000.072672,
+            "med": 1000.6905125000001
+        },
+        "iterations": {
+            "count": 240,
+            "rate": 0.9992882741852528
+        },
+        "vus": {
+            "value": 1,
+            "min": 1,
+            "max": 1
+        },
+        "vus_max": {
+            "max": 1,
+            "value": 1,
+            "min": 1
+        }
+    },
+    "root_group": {
+        "name": "",
+        "path": "",
+        "id": "d41d8cd98f00b204e9800998ecf8427e",
+        "groups": {},
+        "checks": {}
+    }
+}

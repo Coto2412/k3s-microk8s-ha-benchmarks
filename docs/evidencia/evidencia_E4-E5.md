@@ -145,3 +145,20 @@ Sesiones en `data/pilotos/b00_k3s`, `b00_microk8s` y `b00_k3s_interrumpido_20261
 - **Memoria de MicroK8s en un tramo completo:** MemAvailable mínimo de 1236 MB en la corrida media r1 y de 1397 a 1542 MB en las demás, por encima del umbral de 1024 MB, pero con poco margen. Swap: 116 páginas escritas en alta r1 y 1 en media r1; ninguna leída. K3s: mínimo de 5769 MB y sin swap.
 - **Covariables nuevas:** fclk en 1200 MHz el 100 % del tiempo en todas las corridas. Se registra la PPT del SoC.
 - **Correcciones después del bloque 0:** ninguna.
+
+## 8. Ejecución de la campaña (20 y 21-nov)
+
+| Jornada | Bloques | Inicio | Término | Corridas válidas (normales + con fallo) |
+|---|---|---|---|---|
+| 1 | 1 a 3 | 20-nov 12:31 | 18:42 | 36 + 6 |
+| 2 | 4 a 6 | 21-nov 08:23 | 14:28 | 36 + 6 |
+| 3 | 7 y 8 | 21-nov 18:10 | 22:17 | 24 + 4 |
+
+- **Completa:** 96 corridas normales y 16 con fallo, todas válidas. No hubo repeticiones por falla del procedimiento ni bloques en reserva. Las 16 construcciones salieron al primer intento.
+- **Jornadas 2 y 3 el mismo día.** El pre-registro define la jornada por sus bloques y por una sola activación del modo medición, no por la fecha. Entre ambas se reinició el equipo y se esperó a que la batería terminara de cargar, para no sumar el calor de la carga. Es un hecho, no una desviación.
+- **Intento descartado de la jornada 1:** ver `docs/preregistro/desviaciones.md`, entrada 1.
+- **Construcción:** K3s, de 387 a 430 s; MicroK8s, de 860 a 1176 s.
+- **Ventana de referencia:** de 2,158 a 2,405 W en los 16 tramos.
+- **Memoria:** MemAvailable mínimo por tramo de 1187 a 1443 MB en MicroK8s y de 5490 a 5953 MB en K3s. Ninguna corrida bajó de 1024 MB.
+- **Respaldos:** k6 crudo de los 16 tramos en `~/tesis_respaldo/k6-crudo/campana/` y una instantánea de Prometheus al final de cada bloque.
+- **Datos:** `data/campana/b01_<dist>` a `b08_<dist>`; diarios en `data/campana/diario/jornada_<n>.*`.

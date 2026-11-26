@@ -1,16 +1,14 @@
 {
  "paso": "terminado",
  "resultado": "ok",
- "t": 1795282100.575,
- "hora": "2026-11-21 14:28:20",
- "jornada": 2,
- "termino_estimado": "2026-11-21 14:50",
+ "t": 1795310277.661,
+ "hora": "2026-11-21 22:17:57",
+ "jornada": 3,
+ "termino_estimado": "2026-11-21 22:28",
  "tramos": [
-  "b04_microk8s",
-  "b04_k3s",
-  "b05_k3s",
-  "b05_microk8s",
-  "b06_k3s",
-  "b06_microk8s"
+  "b07_microk8s",
+  "b07_k3s",
+  "b08_microk8s",
+  "b08_k3s"
  ]
 }

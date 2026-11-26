@@ -205,40 +205,57 @@ def espectro(h, xs):
 
 
 def fig_espectro(filas, cache, ruta, rotulo):
-    """Espectro de percentiles (una línea por corrida) de la fase estable, escenarios media y alta."""
+    """Espectro de percentiles de la fase estable, escenarios media y alta: mediana de las corridas por percentil (línea)
+    y banda del mínimo al máximo, para que las corridas de una distribución no se tapen entre sí."""
     plt, halo = _mpl()
+    import matplotlib.patheffects as pe
     por_base = {}
     for clave, v in cache.items():
         if "hist" in v:
             por_base[clave.split("|")[0]] = v
     xs = [i / 40 for i in range(0, 157)]
     fig, axs = plt.subplots(1, 2, figsize=(ANCHO, 3.7), sharey=True)
+    n = {}
     for ax, e in zip(axs, ("media", "alta")):
-        desc = {d: [] for d in DIST}
-        for f in filas:
-            if f["escenario"] == e and f["base"] in por_base:
-                d = f["distribucion"]
-                ax.plot(xs, espectro(por_base[f["base"]]["hist"], xs), color=COL[d], lw=1.5, alpha=0.85, zorder=3)
-                desc[d].append(f.get("ve_descartadas") or 0)
+        desc, meds = {d: [] for d in DIST}, {}
+        for d in DIST:
+            curvas = [espectro(por_base[f["base"]]["hist"], xs) for f in filas
+                      if f["escenario"] == e and f["distribucion"] == d and f["base"] in por_base]
+            desc[d] = [f.get("ve_descartadas") or 0 for f in filas if f["escenario"] == e and f["distribucion"] == d and f["base"] in por_base]
+            if not curvas:
+                continue
+            n[d] = len(curvas)
+            col = list(zip(*curvas))
+            ax.fill_between(xs, [min(c) for c in col], [max(c) for c in col], color=COL[d], alpha=0.2, lw=0, zorder=2)
+            med = [statistics.median(c) for c in col]
+            ax.plot(xs, med, color=COL[d], lw=2, zorder=4, path_effects=[pe.withStroke(linewidth=3.6, foreground="white")])
+            meds[d] = med
+        if len(meds) == 2:  # etiqueta directa en p99,97: la curva más alta lleva la suya encima y la otra, debajo
+            i = xs.index(3.5)
+            alto = max(DIST, key=lambda d: meds[d][i])
+            for d in DIST:
+                ax.annotate(NOMBRE[d], (xs[i], meds[d][i]), xytext=(0, 7 if d == alto else -7), textcoords="offset points", ha="center",
+                            va="bottom" if d == alto else "top", color=TINTA, fontsize=7.5, fontweight="bold", path_effects=halo, zorder=6)
         for x, nombre in ((math.log10(20), "p95"), (2, "p99"), (3, "p99,9")):
             ax.axvline(x, color="#c9ced3", lw=0.8, ls=(0, (3, 3)), zorder=1)
             ax.text(x, 1.0, nombre, transform=ax.get_xaxis_transform(), ha="center", va="bottom", color=TINTA2, fontsize=7.5)
         ax.set_title(f"{e} · {_coma(_tasa(filas, e), 0)} rps", loc="left", fontsize=8.5, fontweight="bold", pad=15)
         ax.set_yscale("log")
         ax.set_xlim(0, 3.9)
-        ax.set_xticks([0, 1, 2, 3], ["0", "90", "99", "99,9"])
+        ax.set_xticks([math.log10(2), 1, 2, 3], ["50", "90", "99", "99,9"])
         ax.set_xlabel("Percentil (%, la escala se estira hacia las colas)")
         ax.grid(axis="y", color=GUIA, lw=0.6)
         ax.set_ylim(1, 700)
         ax.set_yticks([1, 2, 5, 10, 20, 50, 100, 200, 500], ["1", "2", "5", "10", "20", "50", "100", "200", "500"])
         ax.yaxis.set_minor_locator(plt.NullLocator())
         if e == "alta" and all(desc.values()):
-            ax.text(0.03, 0.97, "Descartadas por k6 (no medidas):\n" + "\n".join(
-                f"{NOMBRE[d]}: {int(min(v))} a {int(max(v))}" for d, v in desc.items()), transform=ax.transAxes, va="top",
-                ha="left", fontsize=7.5, color=TINTA2)
+            ax.text(0.97, 0.04, "Descartadas por k6 (no medidas),\npor corrida:\n" + "\n".join(
+                f"{NOMBRE[d]}: {int(min(v))} a {int(max(v))}" for d, v in desc.items()), transform=ax.transAxes, va="bottom",
+                ha="right", fontsize=7.5, color=TINTA2)
     axs[0].set_ylabel("Latencia (ms, escala logarítmica)")
-    h = [plt.Line2D([], [], color=COL[d], lw=2, label=NOMBRE[d] + " (una línea por repetición)") for d in DIST]
-    fig.legend(handles=h, ncol=2, loc="upper left", bbox_to_anchor=(0.0, 1.0), columnspacing=1.6)
+    h = [plt.Line2D([], [], color=COL[d], lw=2, label=f"{NOMBRE[d]}: mediana de {n.get(d, 0)} corridas") for d in DIST]
+    h += [plt.Rectangle((0, 0), 1, 1, fc=TENUE, alpha=0.35, label="banda: mínimo a máximo")]
+    fig.legend(handles=h, ncol=3, loc="upper left", bbox_to_anchor=(0.0, 1.0), columnspacing=1.6, handlelength=1.6)
     fig.subplots_adjust(left=0.09, right=0.98, bottom=0.14, top=0.78, wspace=0.06)
     _guardar(plt, fig, ruta, rotulo)
 
@@ -297,11 +314,12 @@ def fig_recuperacion(filas, ruta, rotulo, prefijo="r"):
     from matplotlib.gridspec import GridSpec
     grupos = {d: [[f for f in filas if f["distribucion"] == d and bool(f["nodo_fallado_lideraba"]) == l] for l in (True, False)] for d in DIST}
     filas_d = {d: sum(len(g) for g in grupos[d]) + 2 * sum(1 for g in grupos[d] if g) for d in DIST}
-    fig = plt.figure(figsize=(ANCHO, 6.5))
-    gs = GridSpec(2, 1, height_ratios=[filas_d[d] for d in DIST], hspace=0.28, figure=fig)
+    fig = plt.figure(figsize=(ANCHO, 7.4))
+    gs = GridSpec(2, 1, height_ratios=[filas_d[d] for d in DIST], hspace=0.14, figure=fig)
     fin_max = max(f["restauracion"] + (f["ready_tras_restauracion"] or 0) for f in filas)
     rest = statistics.median(f["restauracion"] for f in filas)
     axs = []
+    # cada fila tiene tres carriles: VIP del plano de control arriba, API y eventos del nodo al centro, VIP del servicio abajo
     for k, d in enumerate(DIST):
         ax = fig.add_subplot(gs[k], sharex=axs[0] if axs else None)
         axs.append(ax)
@@ -309,78 +327,118 @@ def fig_recuperacion(filas, ruta, rotulo, prefijo="r"):
         for lid, g in zip((True, False), grupos[d]):
             if not g:
                 continue
-            ax.text(2.5, y - 0.15, ("El nodo fallado lideraba el kube-controller-manager" if lid else "El nodo fallado no lideraba el kube-controller-manager")
-                    + f" (n = {len(g)})", ha="left", va="center", color=TINTA2, fontsize=7.5,
-                    fontweight="bold")
-            y -= 1.15
-            for f in sorted(g, key=lambda f: f["repeticion"]):
+            ax.text(3, y - 0.2, ("El nodo fallado lideraba el kube-controller-manager" if lid else "El nodo fallado no lideraba el kube-controller-manager")
+                    + f" (n = {len(g)})", ha="left", va="center", color=TINTA, fontsize=7.5, fontweight="bold", path_effects=halo, zorder=6)
+            y -= 1.2
+            for i, f in enumerate(sorted(g, key=lambda f: f["repeticion"])):
                 ticks.append((y, f"{prefijo}{int(f['repeticion'])}"))
-                ax.axhline(y, color=GUIA, lw=0.7, zorder=1)
+                if i % 2 == 0:
+                    ax.axhspan(y - 0.5, y + 0.5, xmin=0, xmax=1, color="#fafbfc", zorder=0.5)
                 if f.get("api_caida_desde") is not None and f.get("api_restablecida") is not None:
-                    ax.barh(y - 0.24, f["api_restablecida"] - f["api_caida_desde"], left=f["api_caida_desde"], height=0.16,
-                            color=COL[d], alpha=0.45, zorder=2)
+                    ax.barh(y, f["api_restablecida"] - f["api_caida_desde"], left=f["api_caida_desde"], height=0.22,
+                            color=COL[d], alpha=0.35, lw=0, zorder=2)
                 if f.get("migracion_vip_plano_control") is not None:
-                    ax.plot(f["migracion_vip_plano_control"], y + 0.13, ls="", marker="D", ms=4.4, mfc=COL[d], mec="white", mew=0.7, zorder=4)
+                    ax.plot(f["migracion_vip_plano_control"], y + 0.27, ls="", marker="D", ms=5, mfc=COL[d], mec="white", mew=0.7, zorder=4)
                 if f.get("migracion_vip_servicio") is not None:
-                    ax.plot(f["migracion_vip_servicio"], y - 0.02, ls="", marker="o", ms=4.6, mfc=COL[d], mec="white", mew=0.7, zorder=4)
+                    ax.plot(f["migracion_vip_servicio"], y - 0.27, ls="", marker="o", ms=5.5, mfc=COL[d], mec="white", mew=0.7, zorder=4)
                 if f.get("notready") is not None:
-                    ax.plot(f["notready"], y, ls="", marker="v", ms=6.5, mfc=TINTA, mec="white", mew=0.7, zorder=4)
-                ax.plot([f["restauracion"]] * 2, [y - 0.32, y + 0.32], color=TINTA, lw=1.4, zorder=3)
-                ax.plot(f["restauracion"] + (f["ready_tras_restauracion"] or 0), y, ls="", marker="s", ms=5.5, mfc="white", mec=TINTA,
-                        mew=1.3, zorder=4)
+                    ax.plot(f["notready"], y, ls="", marker="v", ms=7, mfc=TINTA, mec="white", mew=0.7, zorder=4)
+                ax.plot([f["restauracion"]] * 2, [y - 0.36, y + 0.36], color=TINTA, lw=1.4, zorder=3)
+                if f.get("ready_tras_restauracion") is not None:
+                    fin = f["restauracion"] + f["ready_tras_restauracion"]
+                    ax.plot([f["restauracion"], fin], [y, y], color=TINTA, lw=0.8, zorder=3)
+                    ax.plot(fin, y, ls="", marker="s", ms=6, mfc="white", mec=TINTA, mew=1.3, zorder=4)
                 y -= 1.0
-            y -= 0.55
-        ax.axvspan(0, rest, color="#f4f6f8", zorder=0)
+            y -= 0.5
+        ax.axvspan(0, rest, color="#f2f4f6", zorder=0)
         ax.axvline(0, color=TINTA2, lw=1.0, zorder=3)
         ax.set_yticks([t for t, _ in ticks], [n for _, n in ticks])
-        ax.set_ylim(y + 0.35, 0.55)
+        ax.set_ylim(y + 0.4, 0.4)
         ax.set_xlim(-3, fin_max + 8)
         _limpiar_x(ax)
         ax.xaxis.set_major_locator(plt.MultipleLocator(20))
+        ax.xaxis.set_minor_locator(plt.MultipleLocator(10))
+        ax.grid(axis="x", which="minor", color=GUIA, lw=0.4)
         ax.xaxis.set_major_formatter(_fmt(plt))
-        ax.plot([-0.115], [1.04], transform=ax.transAxes, marker=FORMA[d], ms=TAM[d], mfc=COL[d], mec="white", mew=0.8, ls="", clip_on=False)
-        ax.text(-0.085, 1.04, NOMBRE[d], transform=ax.transAxes, ha="left", va="center", fontsize=9.5, fontweight="bold")
+        ax.set_title(NOMBRE[d], loc="left", fontsize=9.5, fontweight="bold", pad=4 if k else 16, x=0.02)
         if k == 0:
-            ax.text(rest / 2 + 12, 1.04, "nodo detenido", transform=ax.get_xaxis_transform(), ha="center", va="center", color=TINTA2,
+            ax.text(rest / 2, 1.0, "nodo detenido", transform=ax.get_xaxis_transform(), ha="center", va="bottom", color=TINTA2,
                     fontsize=7.5, style="italic")
-            ax.text(1.5, 1.04, "inyección", transform=ax.get_xaxis_transform(), ha="left", va="center", color=TINTA2, fontsize=7.5)
+            ax.text(0, 1.0, "inyección", transform=ax.get_xaxis_transform(), ha="center", va="bottom", color=TINTA2, fontsize=7.5)
+            ax.text(rest, 1.0, "restauración", transform=ax.get_xaxis_transform(), ha="center", va="bottom", color=TINTA2, fontsize=7.5)
             ax.tick_params(labelbottom=False)
     axs[-1].set_xlabel("Segundos desde la inyección del fallo")
     gris = "#8c959f"
-    h = [plt.Rectangle((0, 0), 1, 1, fc=gris, alpha=0.5, label="API no disponible"),
-         plt.Line2D([], [], ls="", marker="D", ms=4.4, mfc=gris, mec="white", label="VIP del plano de control migra"),
-         plt.Line2D([], [], ls="", marker="o", ms=4.6, mfc=gris, mec="white", label="VIP del servicio migra"),
-         plt.Line2D([], [], ls="", marker="v", ms=6.5, mfc=TINTA, mec="white", label="Nodo NotReady"),
+    h = [plt.Line2D([], [], ls="", marker="D", ms=5, mfc=gris, mec="white", label="VIP del plano de control migra"),
+         plt.Rectangle((0, 0), 1, 1, fc=gris, alpha=0.5, label="API no disponible"),
+         plt.Line2D([], [], ls="", marker="o", ms=5.5, mfc=gris, mec="white", label="VIP del servicio migra"),
+         plt.Line2D([], [], ls="", marker="v", ms=7, mfc=TINTA, mec="white", label="Nodo NotReady"),
          plt.Line2D([], [], color=TINTA, lw=1.4, label="Se restaura el nodo"),
-         plt.Line2D([], [], ls="", marker="s", ms=5.5, mfc="white", mec=TINTA, mew=1.3, label="Nodo Ready")]
+         plt.Line2D([], [], ls="-", lw=0.8, color=TINTA, marker="s", ms=6, mfc="white", mec=TINTA, mew=1.3, label="Nodo Ready")]
     fig.legend(handles=h, ncol=3, loc="upper left", bbox_to_anchor=(0.0, 1.0), columnspacing=1.4, handletextpad=0.4)
-    fig.subplots_adjust(left=0.115, right=0.985, bottom=0.075, top=0.885)
+    fig.text(0.0, 0.0, "Color por distribución. En cada fila: VIP del plano de control arriba, API y estado del nodo al centro, VIP del servicio abajo.",
+             fontsize=7, color=TINTA2, va="bottom")
+    fig.subplots_adjust(left=0.07, right=0.985, bottom=0.08, top=0.89)
     _guardar(plt, fig, ruta, rotulo)
 
 
 # ---------------------------------------------------------------------------------------------------------------- 6
-def fig_bloques(celdas, ruta, rotulo):
-    """Campaña: potencia de cada celda (promedio de sus repeticiones) por bloque; una línea une las dos distribuciones del bloque."""
+def fig_bloques(celdas, ruta, rotulo, jornadas=None):
+    """Campaña: arriba, la potencia de cada celda (promedio de sus repeticiones) por bloque, una línea por distribución;
+    abajo, la diferencia MicroK8s − K3s de cada bloque (la unidad de la prueba pareada) y su media.
+    `jornadas`: {bloque: jornada}, opcional, para marcar el cambio de jornada."""
     plt, halo = _mpl()
-    fig, axs = plt.subplots(1, 3, figsize=(ANCHO, 2.9))
-    for ax, e in zip(axs, ("idle", "media", "alta")):
+    esc = ("idle", "media", "alta")
+    fig, axs = plt.subplots(2, 3, figsize=(ANCHO, 4.6), sharex=True, gridspec_kw={"height_ratios": [1.5, 1]})
+    difs = {}
+    for k, e in enumerate(esc):
+        ax, axd = axs[0, k], axs[1, k]
         por = {}
         for c in celdas:
             if c["escenario"] == e and c.get("potencia_W") is not None:
                 por.setdefault(int(c["bloque"]), {})[c["distribucion"]] = c["potencia_W"]
-        for b, v in sorted(por.items()):
-            if all(d in v for d in DIST):
-                ax.plot([b, b], [v["k3s"], v["microk8s"]], color="#c9ced3", lw=1.0, zorder=2)
-            for d, w in v.items():
-                ax.plot(b, w, ls="", marker=FORMA[d], ms=TAM[d] - 1, mfc=COL[d], mec="white", mew=0.8, zorder=3)
-        ax.set_title(e, loc="left", fontsize=8.5, fontweight="bold")
-        ax.set_xticks(sorted(por))
-        ax.set_xlabel("Bloque")
-        ax.grid(axis="y", color=GUIA, lw=0.6)
-        ax.yaxis.set_major_formatter(_fmt(plt))
-    axs[0].set_ylabel("Potencia media del paquete (W)")
-    _leyenda_dist(plt, fig, loc="upper right", bbox_to_anchor=(1.0, 1.0))
-    fig.subplots_adjust(left=0.09, right=0.99, bottom=0.17, top=0.8, wspace=0.32)
+        bs = sorted(por)
+        for d in DIST:
+            x = [b for b in bs if d in por[b]]
+            ax.plot(x, [por[b][d] for b in x], color=COL[d], lw=1.5, marker=FORMA[d], ms=TAM[d] - 1.5, mfc=COL[d], mec="white", mew=0.8, zorder=3)
+        pares = [b for b in bs if all(d in por[b] for d in DIST)]
+        difs[e] = [por[b]["microk8s"] - por[b]["k3s"] for b in pares]
+        axd.bar(pares, difs[e], width=0.55, color=TENUE, zorder=3)
+        if difs[e]:
+            m = statistics.mean(difs[e])
+            ref = statistics.mean(por[b]["k3s"] for b in pares)
+            axd.axhline(m, color=TINTA, lw=1.0, ls=(0, (4, 2)), zorder=4)
+            axd.text(0.03, 0.97, f"media {'+' if m >= 0 else ''}{_coma(m, 3)} W ({'+' if m >= 0 else ''}{_coma(100 * m / ref, 1)} %)",
+                     transform=axd.transAxes, ha="left", va="top", color=TINTA, fontsize=7.5, path_effects=halo, zorder=5)
+        axd.axhline(0, color=TINTA2, lw=0.8, zorder=2)
+        for a in (ax, axd):
+            a.grid(axis="y", color=GUIA, lw=0.6)
+            if jornadas:  # separador entre jornadas
+                for b in bs[1:]:
+                    if jornadas.get(b) != jornadas.get(b - 1):
+                        a.axvline(b - 0.5, color="#c9ced3", lw=0.8, ls=(0, (2, 2)), zorder=1)
+        if jornadas:
+            for j in sorted(set(jornadas.values())):
+                bj = [b for b in bs if jornadas.get(b) == j]
+                if bj:
+                    ax.text((bj[0] + bj[-1]) / 2, 1.0, f"J{j}", transform=ax.get_xaxis_transform(), ha="center", va="bottom",
+                            color=TENUE, fontsize=7)
+        ax.set_title(e, loc="left", fontsize=8.5, fontweight="bold", pad=12)
+        ax.yaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: _coma(v, 2)))
+        ax.yaxis.set_major_locator(plt.MaxNLocator(5, steps=[1, 2, 5, 10]))
+        axd.set_xticks(bs)
+        axd.set_xlabel("Bloque")
+        axd.yaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: _coma(v, 2)))
+    top = max([max(v) for v in difs.values() if v] + [0])
+    bot = min([min(v) for v in difs.values() if v] + [0])
+    for axd in axs[1]:
+        axd.set_ylim(min(bot * 1.25, 0), top * 1.35 if top > 0 else 0.01)
+    for a in axs[1, 1:]:
+        a.tick_params(labelleft=False, length=0)
+    axs[0, 0].set_ylabel("Potencia media del\npaquete (W)")
+    axs[1, 0].set_ylabel("MicroK8s − K3s (W)")
+    _leyenda_dist(plt, fig, loc="upper left", bbox_to_anchor=(0.0, 1.0))
+    fig.subplots_adjust(left=0.11, right=0.99, bottom=0.11, top=0.86, wspace=0.28, hspace=0.12)
     _guardar(plt, fig, ruta, rotulo)
 
 

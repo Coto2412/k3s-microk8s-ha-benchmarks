@@ -1,0 +1,2128 @@
+{
+ "contexto": {
+  "bloque": 8,
+  "distribucion": "microk8s",
+  "sesion": "b08_microk8s",
+  "jornada": 3,
+  "tipo": "definitiva",
+  "simulacro": false,
+  "ciclo_despliegue": 108,
+  "fases": {
+   "rampa": 30,
+   "estable": 180,
+   "descenso": 30,
+   "estabilizacion": 120,
+   "fallo_en": 30,
+   "fallo_retener": 120,
+   "ref_espera": 120,
+   "ref_medicion": 180
+  },
+  "commit": "83495fcc6c6891f42f8e988a12b3fdd44b692f4e"
+ },
+ "etiqueta": {
+  "paso": "etiqueta",
+  "distribucion": "microk8s",
+  "t_escritura": 1795302997.144766,
+  "t_api": 1795302998.1691904,
+  "t_up": 1795303016.2393186,
+  "duracion_s": 19.095,
+  "archivos": [
+   "kube_state_metrics.json",
+   "node_exporter_host.json",
+   "node_exporter_vms.json",
+   "prometheus.json",
+   "scaphandre.json"
+  ],
+  "resultado": "ok"
+ },
+ "memoria": {
+  "ok": true,
+  "rc": 0,
+  "duracion_s": {
+   "swap": 0.016,
+   "cache": 0.416,
+   "total": 0.432
+  },
+  "t_inicio": 1795303016.295996,
+  "antes": {
+   "MemAvailable_kB": 14039156,
+   "MemFree_kB": 12798572,
+   "Cached_kB": 1338100,
+   "SwapTotal_kB": 2097148,
+   "SwapFree_kB": 2097148
+  },
+  "errores": [],
+  "despues": {
+   "MemAvailable_kB": 14068112,
+   "MemFree_kB": 14120092,
+   "Cached_kB": 163624,
+   "SwapTotal_kB": 2097148,
+   "SwapFree_kB": 2097148
+  },
+  "resultado": "ok"
+ },
+ "referencia": {
+  "ok": true,
+  "motivo": null,
+  "espera_s": 120,
+  "medicion_s": 180,
+  "t_espera": 1795303016.883,
+  "t_inicio": 1795303137.043,
+  "t_fin": 1795303317.061,
+  "energy_uj_inicio": 41410290380,
+  "energy_uj_fin": 41815851163,
+  "delta_uj": 405560783,
+  "desbordamiento": false,
+  "potencia_media_W": 2.253,
+  "instrumentacion": {
+   "dt_s": 180.187,
+   "intervalo": [
+    1795303136.883,
+    1795303317.07
+   ],
+   "cpuidle_residencia": {
+    "cpu0": {
+     "0_POLL": 0.0,
+     "1_C1": 0.0,
+     "2_C2": 0.0011,
+     "3_C3": 0.9965
+    },
+    "cpu1": {
+     "0_POLL": 0.0,
+     "1_C1": 0.0,
+     "2_C2": 0.0008,
+     "3_C3": 0.9986
+    },
+    "cpu10": {
+     "0_POLL": 0.0,
+     "1_C1": 0.0,
+     "2_C2": 0.0039,
+     "3_C3": 0.9826
+    },
+    "cpu11": {
+     "0_POLL": 0.0,
+     "1_C1": 0.0,
+     "2_C2": 0.0011,
+     "3_C3": 0.9952
+    },
+    "cpu12": {
+     "0_POLL": 0.0,
+     "1_C1": 0.0,
+     "2_C2": 0.0012,
+     "3_C3": 0.9924
+    },
+    "cpu13": {
+     "0_POLL": 0.0,
+     "1_C1": 0.0,
+     "2_C2": 0.0007,
+     "3_C3": 0.9984
+    },
+    "cpu14": {
+     "0_POLL": 0.0,
+     "1_C1": 0.0,
+     "2_C2": 0.0021,
+     "3_C3": 0.9913
+    },
+    "cpu15": {
+     "0_POLL": 0.0,
+     "1_C1": 0.0,
+     "2_C2": 0.0009,
+     "3_C3": 0.9978
+    },
+    "cpu2": {
+     "0_POLL": 0.0,
+     "1_C1": 0.0,
+     "2_C2": 0.0033,
+     "3_C3": 0.9849
+    },
+    "cpu3": {
+     "0_POLL": 0.0,
+     "1_C1": 0.0,
+     "2_C2": 0.0035,
+     "3_C3": 0.9889
+    },
+    "cpu4": {
+     "0_POLL": 0.0,
+     "1_C1": 0.0,
+     "2_C2": 0.0026,
+     "3_C3": 0.9939
+    },
+    "cpu5": {
+     "0_POLL": 0.0,
+     "1_C1": 0.0,
+     "2_C2": 0.0005,
+     "3_C3": 0.9991
+    },
+    "cpu6": {
+     "0_POLL": 0.0,
+     "1_C1": 0.0,
+     "2_C2": 0.0022,
+     "3_C3": 0.9875
+    },
+    "cpu7": {
+     "0_POLL": 0.0,
+     "1_C1": 0.0,
+     "2_C2": 0.0017,
+     "3_C3": 0.9913
+    },
+    "cpu8": {
+     "0_POLL": 0.0,
+     "1_C1": 0.0,
+     "2_C2": 0.0015,
+     "3_C3": 0.9957
+    },
+    "cpu9": {
+     "0_POLL": 0.0,
+     "1_C1": 0.0,
+     "2_C2": 0.0006,
+     "3_C3": 0.9992
+    }
+   },
+   "cpuidle_entradas": {
+    "cpu0": {
+     "0_POLL": 1,
+     "1_C1": 34,
+     "2_C2": 393,
+     "3_C3": 5636
+    },
+    "cpu1": {
+     "0_POLL": 3,
+     "1_C1": 21,
+     "2_C2": 367,
+     "3_C3": 1224
+    },
+    "cpu10": {
+     "0_POLL": 2,
+     "1_C1": 68,
+     "2_C2": 1537,
+     "3_C3": 13989
+    },
+    "cpu11": {
+     "0_POLL": 11,
+     "1_C1": 8,
+     "2_C2": 357,
+     "3_C3": 7356
+    },
+    "cpu12": {
+     "0_POLL": 2,
+     "1_C1": 17,
+     "2_C2": 359,
+     "3_C3": 3091
+    },
+    "cpu13": {
+     "0_POLL": 1,
+     "1_C1": 11,
+     "2_C2": 167,
+     "3_C3": 850
+    },
+    "cpu14": {
+     "0_POLL": 0,
+     "1_C1": 102,
+     "2_C2": 816,
+     "3_C3": 5085
+    },
+    "cpu15": {
+     "0_POLL": 2,
+     "1_C1": 27,
+     "2_C2": 475,
+     "3_C3": 2073
+    },
+    "cpu2": {
+     "0_POLL": 7,
+     "1_C1": 96,
+     "2_C2": 1530,
+     "3_C3": 7373
+    },
+    "cpu3": {
+     "0_POLL": 5,
+     "1_C1": 131,
+     "2_C2": 2575,
+     "3_C3": 6633
+    },
+    "cpu4": {
+     "0_POLL": 1,
+     "1_C1": 108,
+     "2_C2": 2279,
+     "3_C3": 3386
+    },
+    "cpu5": {
+     "0_POLL": 0,
+     "1_C1": 10,
+     "2_C2": 115,
+     "3_C3": 764
+    },
+    "cpu6": {
+     "0_POLL": 3,
+     "1_C1": 25,
+     "2_C2": 792,
+     "3_C3": 6435
+    },
+    "cpu7": {
+     "0_POLL": 1,
+     "1_C1": 20,
+     "2_C2": 654,
+     "3_C3": 2862
+    },
+    "cpu8": {
+     "0_POLL": 2,
+     "1_C1": 42,
+     "2_C2": 998,
+     "3_C3": 2825
+    },
+    "cpu9": {
+     "0_POLL": 0,
+     "1_C1": 7,
+     "2_C2": 147,
+     "3_C3": 850
+    }
+   },
+   "interrupciones_por_s_por_cpu": [
+    34.8,
+    9.6,
+    60.0,
+    53.8,
+    34.7,
+    5.3,
+    49.2,
+    22.2,
+    23.7,
+    6.0,
+    97.7,
+    44.2,
+    21.3,
+    6.3,
+    38.8,
+    15.5
+   ],
+   "interrupciones_top_por_s": {
+    "LOC Local timer interrupts": 332.8,
+    "CAL Function call interrupts": 110.0,
+    "93 IR-PCI-MSI-0000:03:00.0 0-edge": 50.8,
+    "94 IR-PCI-MSIX-0000:07:00.0 0-edg": 20.9,
+    "RES Rescheduling interrupts": 5.6,
+    "9 IR-IO-APIC 9-fasteoi acpi, pin": 1.6,
+    "TLB TLB shootdowns": 0.3,
+    "61 IR-PCI-MSIX-0000:01:00.0 1-edg": 0.3,
+    "58 IR-PCI-MSIX-0000:01:00.0 0-edg": 0.3,
+    "65 IR-PCI-MSIX-0000:01:00.0 5-edg": 0.2
+   },
+   "qemu_cpu_s": {},
+   "ksm": {
+    "ksmd_cpu_s": 0.0,
+    "full_scans": 0,
+    "pages_sharing_fin": "0",
+    "pages_shared_fin": "0",
+    "run": "1"
+   },
+   "kvm_halt_poll": {
+    "halt_poll_ns_shrink": "2",
+    "halt_poll_ns": "200000",
+    "halt_poll_ns_grow_start": "10000",
+    "halt_poll_ns_grow": "2"
+   },
+   "temperatura_C": [
+    43.25,
+    41.25
+   ],
+   "frecuencia_khz_fin": {
+    "cpu0": "1546975",
+    "cpu1": "1113443",
+    "cpu10": "1546733",
+    "cpu11": "1625157",
+    "cpu12": "1113443",
+    "cpu13": "1545477",
+    "cpu14": "1113443",
+    "cpu15": "1113443",
+    "cpu2": "1750358",
+    "cpu3": "1113443",
+    "cpu4": "1113443",
+    "cpu5": "1113443",
+    "cpu6": "1856534",
+    "cpu7": "1113443",
+    "cpu8": "1113443",
+    "cpu9": "1113443"
+   },
+   "kvm": {
+    "disponible": true,
+    "global": {
+     "blocking": 0,
+     "directed_yield_attempted": 0,
+     "directed_yield_successful": 0,
+     "exits": 0,
+     "fpu_reload": 0,
+     "guest_mode": 0,
+     "halt_attempted_poll": 0,
+     "halt_exits": 0,
+     "halt_poll_fail_ns": 0,
+     "halt_poll_invalid": 0,
+     "halt_poll_success_ns": 0,
+     "halt_successful_poll": 0,
+     "halt_wait_ns": 0,
+     "halt_wakeup": 0,
+     "host_state_reload": 0,
+     "hypercalls": 0,
+     "insn_emulation": 0,
+     "insn_emulation_fail": 0,
+     "invlpg": 0,
+     "io_exits": 0,
+     "irq_exits": 0,
+     "irq_injections": 0,
+     "irq_window_exits": 0,
+     "l1d_flush": 0,
+     "max_mmu_page_hash_collisions": 0,
+     "max_mmu_rmap_size": 0,
+     "mmio_exits": 0,
+     "mmu_cache_miss": 0,
+     "mmu_flooded": 0,
+     "mmu_pde_zapped": 0,
+     "mmu_pte_write": 0,
+     "mmu_recycled": 0,
+     "mmu_shadow_zapped": 0,
+     "mmu_unsync": 0,
+     "nested_run": 0,
+     "nmi_injections": 0,
+     "nmi_window_exits": 0,
+     "notify_window_exits": 0,
+     "nx_lpage_splits": 0,
+     "pages_1g": 0,
+     "pages_2m": 0,
+     "pages_4k": 0,
+     "pf_emulate": 0,
+     "pf_fast": 0,
+     "pf_fixed": 0,
+     "pf_guest": 0,
+     "pf_mmio_spte_created": 0,
+     "pf_spurious": 0,
+     "pf_taken": 0,
+     "preemption_other": 0,
+     "preemption_reported": 0,
+     "remote_tlb_flush": 0,
+     "remote_tlb_flush_requests": 0,
+     "req_event": 0,
+     "request_irq_exits": 0,
+     "signal_exits": 0,
+     "tlb_flush": 0
+    },
+    "vms": {}
+   },
+   "vms": {}
+  },
+  "muestreo": {
+   "muestras": [
+    {
+     "t": 1795303136.884,
+     "memavailable_mb": 13768,
+     "swapfree_mb": 2047,
+     "pswpin": 0,
+     "pswpout": 126,
+     "temperatura_C": 43.25,
+     "frecuencia_mhz": 1754.0,
+     "fclk_mhz": 1200,
+     "socclk_mhz": 400,
+     "ppt_w": 5.0
+    },
+    {
+     "t": 1795303138.888,
+     "memavailable_mb": 13762,
+     "swapfree_mb": 2047,
+     "pswpin": 0,
+     "pswpout": 126,
+     "temperatura_C": 43.25,
+     "frecuencia_mhz": 1172.7,
+     "fclk_mhz": 400,
+     "socclk_mhz": 400,
+     "ppt_w": 4.0
+    },
+    {
+     "t": 1795303140.892,
+     "memavailable_mb": 13768,
+     "swapfree_mb": 2047,
+     "pswpin": 0,
+     "pswpout": 126,
+     "temperatura_C": 43.25,
+     "frecuencia_mhz": 1175.9,
+     "fclk_mhz": 1200,
+     "socclk_mhz": 400,
+     "ppt_w": 4.0
+    },
+    {
+     "t": 1795303142.895,
+     "memavailable_mb": 13774,
+     "swapfree_mb": 2047,
+     "pswpin": 0,
+     "pswpout": 126,
+     "temperatura_C": 43.125,
+     "frecuencia_mhz": 1351.2,
+     "fclk_mhz": 1200,
+     "socclk_mhz": 400,
+     "ppt_w": 5.0
+    },
+    {
+     "t": 1795303144.9,
+     "memavailable_mb": 13775,
+     "swapfree_mb": 2047,
+     "pswpin": 0,
+     "pswpout": 126,
+     "temperatura_C": 43.125,
+     "frecuencia_mhz": 1177.6,
+     "fclk_mhz": 400,
+     "socclk_mhz": 400,
+     "ppt_w": 4.0
+    },
+    {
+     "t": 1795303146.903,
+     "memavailable_mb": 13775,
+     "swapfree_mb": 2047,
+     "pswpin": 0,
+     "pswpout": 126,
+     "temperatura_C": 43.125,
+     "frecuencia_mhz": 1264.5,
+     "fclk_mhz": 400,
+     "socclk_mhz": 400,
+     "ppt_w": 4.0
+    },
+    {
+     "t": 1795303148.907,
+     "memavailable_mb": 13775,
+     "swapfree_mb": 2047,
+     "pswpin": 0,
+     "pswpout": 126,
+     "temperatura_C": 43.0,
+     "frecuencia_mhz": 1147.4,
+     "fclk_mhz": 1200,
+     "socclk_mhz": 400,
+     "ppt_w": 4.0
+    },
+    {
+     "t": 1795303150.911,
+     "memavailable_mb": 13775,
+     "swapfree_mb": 2047,
+     "pswpin": 0,
+     "pswpout": 126,
+     "temperatura_C": 43.0,
+     "frecuencia_mhz": 1240.3,
+     "fclk_mhz": 400,
+     "socclk_mhz": 400,
+     "ppt_w": 4.0
+    },
+    {
+     "t": 1795303152.914,
+     "memavailable_mb": 13775,
+     "swapfree_mb": 2047,
+     "pswpin": 0,
+     "pswpout": 126,
+     "temperatura_C": 43.0,
+     "frecuencia_mhz": 1681.4,
+     "fclk_mhz": 1200,
+     "socclk_mhz": 400,
+     "ppt_w": 5.0
+    },
+    {
+     "t": 1795303154.918,
+     "memavailable_mb": 13774,
+     "swapfree_mb": 2047,
+     "pswpin": 0,
+     "pswpout": 126,
+     "temperatura_C": 43.0,
+     "frecuencia_mhz": 1242.1,
+     "fclk_mhz": 1200,
+     "socclk_mhz": 400,
+     "ppt_w": 4.0
+    },
+    {
+     "t": 1795303156.922,
+     "memavailable_mb": 13775,
+     "swapfree_mb": 2047,
+     "pswpin": 0,
+     "pswpout": 126,
+     "temperatura_C": 42.875,
+     "frecuencia_mhz": 1177.6,
+     "fclk_mhz": 1200,
+     "socclk_mhz": 400,
+     "ppt_w": 4.0
+    },
+    {
+     "t": 1795303158.926,
+     "memavailable_mb": 13775,
+     "swapfree_mb": 2047,
+     "pswpin": 0,
+     "pswpout": 126,
+     "temperatura_C": 42.875,
+     "frecuencia_mhz": 1271.9,
+     "fclk_mhz": 400,
+     "socclk_mhz": 400,
+     "ppt_w": 4.0
+    },
+    {
+     "t": 1795303160.93,
+     "memavailable_mb": 13775,
+     "swapfree_mb": 2047,
+     "pswpin": 0,
+     "pswpout": 126,
+     "temperatura_C": 42.875,
+     "frecuencia_mhz": 1236.5,
+     "fclk_mhz": 1200,
+     "socclk_mhz": 400,
+     "ppt_w": 4.0
+    },
+    {
+     "t": 1795303162.933,
+     "memavailable_mb": 13775,
+     "swapfree_mb": 2047,
+     "pswpin": 0,
+     "pswpout": 126,
+     "temperatura_C": 42.75,
+     "frecuencia_mhz": 1626.7,
+     "fclk_mhz": 1200,
+     "socclk_mhz": 400,
+     "ppt_w": 5.0
+    },
+    {
+     "t": 1795303164.937,
+     "memavailable_mb": 13775,
+     "swapfree_mb": 2047,
+     "pswpin": 0,
+     "pswpout": 126,
+     "temperatura_C": 42.75,
+     "frecuencia_mhz": 1194.7,
+     "fclk_mhz": 1200,
+     "socclk_mhz": 400,
+     "ppt_w": 4.0
+    },
+    {
+     "t": 1795303166.941,
+     "memavailable_mb": 13775,
+     "swapfree_mb": 2047,
+     "pswpin": 0,
+     "pswpout": 126,
+     "temperatura_C": 42.625,
+     "frecuencia_mhz": 1212.5,
+     "fclk_mhz": 400,
+     "socclk_mhz": 400,
+     "ppt_w": 4.0
+    },
+    {
+     "t": 1795303168.944,
+     "memavailable_mb": 13775,
+     "swapfree_mb": 2047,
+     "pswpin": 0,
+     "pswpout": 126,
+     "temperatura_C": 42.625,
+     "frecuencia_mhz": 1187.0,
+     "fclk_mhz": 400,
+     "socclk_mhz": 400,
+     "ppt_w": 4.0
+    },
+    {
+     "t": 1795303170.948,
+     "memavailable_mb": 13774,
+     "swapfree_mb": 2047,
+     "pswpin": 0,
+     "pswpout": 126,
+     "temperatura_C": 42.625,
+     "frecuencia_mhz": 1249.8,
+     "fclk_mhz": 400,
+     "socclk_mhz": 400,
+     "ppt_w": 4.0
+    },
+    {
+     "t": 1795303172.952,
+     "memavailable_mb": 13775,
+     "swapfree_mb": 2047,
+     "pswpin": 0,
+     "pswpout": 126,
+     "temperatura_C": 42.625,
+     "frecuencia_mhz": 1272.9,
+     "fclk_mhz": 1200,
+     "socclk_mhz": 400,
+     "ppt_w": 4.0
+    },
+    {
+     "t": 1795303174.956,
+     "memavailable_mb": 13775,
+     "swapfree_mb": 2047,
+     "pswpin": 0,
+     "pswpout": 126,
+     "temperatura_C": 42.625,
+     "frecuencia_mhz": 1168.7,
+     "fclk_mhz": 1200,
+     "socclk_mhz": 400,
+     "ppt_w": 4.0
+    },
+    {
+     "t": 1795303176.96,
+     "memavailable_mb": 13775,
+     "swapfree_mb": 2047,
+     "pswpin": 0,
+     "pswpout": 126,
+     "temperatura_C": 42.5,
+     "frecuencia_mhz": 1300.5,
+     "fclk_mhz": 400,
+     "socclk_mhz": 400,
+     "ppt_w": 4.0
+    },
+    {
+     "t": 1795303178.963,
+     "memavailable_mb": 13775,
+     "swapfree_mb": 2047,
+     "pswpin": 0,
+     "pswpout": 126,
+     "temperatura_C": 42.5,
+     "frecuencia_mhz": 1175.1,
+     "fclk_mhz": 1200,
+     "socclk_mhz": 400,
+     "ppt_w": 4.0
+    },
+    {
+     "t": 1795303180.967,
+     "memavailable_mb": 13775,
+     "swapfree_mb": 2047,
+     "pswpin": 0,
+     "pswpout": 126,
+     "temperatura_C": 42.5,
+     "frecuencia_mhz": 1258.5,
+     "fclk_mhz": 400,
+     "socclk_mhz": 400,
+     "ppt_w": 4.0
+    },
+    {
+     "t": 1795303182.971,
+     "memavailable_mb": 13775,
+     "swapfree_mb": 2047,
+     "pswpin": 0,
+     "pswpout": 126,
+     "temperatura_C": 42.5,
+     "frecuencia_mhz": 1177.6,
+     "fclk_mhz": 400,
+     "socclk_mhz": 400,
+     "ppt_w": 4.0
+    },
+    {
+     "t": 1795303184.975,
+     "memavailable_mb": 13775,
+     "swapfree_mb": 2047,
+     "pswpin": 0,
+     "pswpout": 126,
+     "temperatura_C": 42.375,
+     "frecuencia_mhz": 1251.3,
+     "fclk_mhz": 1200,
+     "socclk_mhz": 400,
+     "ppt_w": 4.0
+    },
+    {
+     "t": 1795303186.98,
+     "memavailable_mb": 13775,
+     "swapfree_mb": 2047,
+     "pswpin": 0,
+     "pswpout": 126,
+     "temperatura_C": 42.375,
+     "frecuencia_mhz": 1179.3,
+     "fclk_mhz": 400,
+     "socclk_mhz": 400,
+     "ppt_w": 4.0
+    },
+    {
+     "t": 1795303188.984,
+     "memavailable_mb": 13775,
+     "swapfree_mb": 2047,
+     "pswpin": 0,
+     "pswpout": 126,
+     "temperatura_C": 42.375,
+     "frecuencia_mhz": 1150.8,
+     "fclk_mhz": 1200,
+     "socclk_mhz": 400,
+     "ppt_w": 4.0
+    },
+    {
+     "t": 1795303190.988,
+     "memavailable_mb": 13775,
+     "swapfree_mb": 2047,
+     "pswpin": 0,
+     "pswpout": 126,
+     "temperatura_C": 42.375,
+     "frecuencia_mhz": 1172.7,
+     "fclk_mhz": 400,
+     "socclk_mhz": 400,
+     "ppt_w": 4.0
+    },
+    {
+     "t": 1795303192.991,
+     "memavailable_mb": 13775,
+     "swapfree_mb": 2047,
+     "pswpin": 0,
+     "pswpout": 126,
+     "temperatura_C": 42.375,
+     "frecuencia_mhz": 1260.6,
+     "fclk_mhz": 400,
+     "socclk_mhz": 400,
+     "ppt_w": 4.0
+    },
+    {
+     "t": 1795303194.995,
+     "memavailable_mb": 13775,
+     "swapfree_mb": 2047,
+     "pswpin": 0,
+     "pswpout": 126,
+     "temperatura_C": 42.375,
+     "frecuencia_mhz": 1225.0,
+     "fclk_mhz": 400,
+     "socclk_mhz": 400,
+     "ppt_w": 4.0
+    },
+    {
+     "t": 1795303196.998,
+     "memavailable_mb": 13775,
+     "swapfree_mb": 2047,
+     "pswpin": 0,
+     "pswpout": 126,
+     "temperatura_C": 42.25,
+     "frecuencia_mhz": 1269.5,
+     "fclk_mhz": 1200,
+     "socclk_mhz": 400,
+     "ppt_w": 4.0
+    },
+    {
+     "t": 1795303199.002,
+     "memavailable_mb": 13775,
+     "swapfree_mb": 2047,
+     "pswpin": 0,
+     "pswpout": 126,
+     "temperatura_C": 42.25,
+     "frecuencia_mhz": 1159.9,
+     "fclk_mhz": 400,
+     "socclk_mhz": 400,
+     "ppt_w": 3.0
+    },
+    {
+     "t": 1795303201.006,
+     "memavailable_mb": 13775,
+     "swapfree_mb": 2047,
+     "pswpin": 0,
+     "pswpout": 126,
+     "temperatura_C": 42.25,
+     "frecuencia_mhz": 1177.6,
+     "fclk_mhz": 400,
+     "socclk_mhz": 400,
+     "ppt_w": 4.0
+    },
+    {
+     "t": 1795303203.01,
+     "memavailable_mb": 13775,
+     "swapfree_mb": 2047,
+     "pswpin": 0,
+     "pswpout": 126,
+     "temperatura_C": 42.25,
+     "frecuencia_mhz": 1291.7,
+     "fclk_mhz": 1200,
+     "socclk_mhz": 400,
+     "ppt_w": 5.0
+    },
+    {
+     "t": 1795303205.014,
+     "memavailable_mb": 13775,
+     "swapfree_mb": 2047,
+     "pswpin": 0,
+     "pswpout": 126,
+     "temperatura_C": 42.25,
+     "frecuencia_mhz": 1228.4,
+     "fclk_mhz": 400,
+     "socclk_mhz": 400,
+     "ppt_w": 4.0
+    },
+    {
+     "t": 1795303207.017,
+     "memavailable_mb": 13775,
+     "swapfree_mb": 2047,
+     "pswpin": 0,
+     "pswpout": 126,
+     "temperatura_C": 42.125,
+     "frecuencia_mhz": 1253.4,
+     "fclk_mhz": 1200,
+     "socclk_mhz": 400,
+     "ppt_w": 4.0
+    },
+    {
+     "t": 1795303209.021,
+     "memavailable_mb": 13775,
+     "swapfree_mb": 2047,
+     "pswpin": 0,
+     "pswpout": 126,
+     "temperatura_C": 42.125,
+     "frecuencia_mhz": 1224.0,
+     "fclk_mhz": 400,
+     "socclk_mhz": 400,
+     "ppt_w": 4.0
+    },
+    {
+     "t": 1795303211.025,
+     "memavailable_mb": 13775,
+     "swapfree_mb": 2047,
+     "pswpin": 0,
+     "pswpout": 126,
+     "temperatura_C": 42.125,
+     "frecuencia_mhz": 1212.9,
+     "fclk_mhz": 1200,
+     "socclk_mhz": 400,
+     "ppt_w": 4.0
+    },
+    {
+     "t": 1795303213.029,
+     "memavailable_mb": 13775,
+     "swapfree_mb": 2047,
+     "pswpin": 0,
+     "pswpout": 126,
+     "temperatura_C": 42.125,
+     "frecuencia_mhz": 1189.3,
+     "fclk_mhz": 400,
+     "socclk_mhz": 400,
+     "ppt_w": 4.0
+    },
+    {
+     "t": 1795303215.033,
+     "memavailable_mb": 13775,
+     "swapfree_mb": 2047,
+     "pswpin": 0,
+     "pswpout": 126,
+     "temperatura_C": 42.125,
+     "frecuencia_mhz": 1228.5,
+     "fclk_mhz": 400,
+     "socclk_mhz": 400,
+     "ppt_w": 4.0
+    },
+    {
+     "t": 1795303217.037,
+     "memavailable_mb": 13775,
+     "swapfree_mb": 2047,
+     "pswpin": 0,
+     "pswpout": 126,
+     "temperatura_C": 42.0,
+     "frecuencia_mhz": 1209.1,
+     "fclk_mhz": 400,
+     "socclk_mhz": 400,
+     "ppt_w": 4.0
+    },
+    {
+     "t": 1795303219.04,
+     "memavailable_mb": 13775,
+     "swapfree_mb": 2047,
+     "pswpin": 0,
+     "pswpout": 126,
+     "temperatura_C": 42.0,
+     "frecuencia_mhz": 1230.8,
+     "fclk_mhz": 400,
+     "socclk_mhz": 400,
+     "ppt_w": 4.0
+    },
+    {
+     "t": 1795303221.044,
+     "memavailable_mb": 13775,
+     "swapfree_mb": 2047,
+     "pswpin": 0,
+     "pswpout": 126,
+     "temperatura_C": 42.0,
+     "frecuencia_mhz": 1234.5,
+     "fclk_mhz": 400,
+     "socclk_mhz": 400,
+     "ppt_w": 4.0
+    },
+    {
+     "t": 1795303223.048,
+     "memavailable_mb": 13775,
+     "swapfree_mb": 2047,
+     "pswpin": 0,
+     "pswpout": 126,
+     "temperatura_C": 42.0,
+     "frecuencia_mhz": 1159.9,
+     "fclk_mhz": 400,
+     "socclk_mhz": 400,
+     "ppt_w": 4.0
+    },
+    {
+     "t": 1795303225.052,
+     "memavailable_mb": 13775,
+     "swapfree_mb": 2047,
+     "pswpin": 0,
+     "pswpout": 126,
+     "temperatura_C": 41.875,
+     "frecuencia_mhz": 1252.7,
+     "fclk_mhz": 400,
+     "socclk_mhz": 400,
+     "ppt_w": 4.0
+    },
+    {
+     "t": 1795303227.056,
+     "memavailable_mb": 13775,
+     "swapfree_mb": 2047,
+     "pswpin": 0,
+     "pswpout": 126,
+     "temperatura_C": 41.875,
+     "frecuencia_mhz": 1192.6,
+     "fclk_mhz": 1200,
+     "socclk_mhz": 400,
+     "ppt_w": 4.0
+    },
+    {
+     "t": 1795303229.06,
+     "memavailable_mb": 13775,
+     "swapfree_mb": 2047,
+     "pswpin": 0,
+     "pswpout": 126,
+     "temperatura_C": 41.875,
+     "frecuencia_mhz": 1242.4,
+     "fclk_mhz": 400,
+     "socclk_mhz": 400,
+     "ppt_w": 4.0
+    },
+    {
+     "t": 1795303231.064,
+     "memavailable_mb": 13774,
+     "swapfree_mb": 2047,
+     "pswpin": 0,
+     "pswpout": 126,
+     "temperatura_C": 41.875,
+     "frecuencia_mhz": 1193.1,
+     "fclk_mhz": 1200,
+     "socclk_mhz": 400,
+     "ppt_w": 4.0
+    },
+    {
+     "t": 1795303233.068,
+     "memavailable_mb": 13775,
+     "swapfree_mb": 2047,
+     "pswpin": 0,
+     "pswpout": 126,
+     "temperatura_C": 41.875,
+     "frecuencia_mhz": 1159.9,
+     "fclk_mhz": 400,
+     "socclk_mhz": 400,
+     "ppt_w": 4.0
+    },
+    {
+     "t": 1795303235.071,
+     "memavailable_mb": 13775,
+     "swapfree_mb": 2047,
+     "pswpin": 0,
+     "pswpout": 126,
+     "temperatura_C": 41.875,
+     "frecuencia_mhz": 1159.9,
+     "fclk_mhz": 400,
+     "socclk_mhz": 400,
+     "ppt_w": 4.0
+    },
+    {
+     "t": 1795303237.075,
+     "memavailable_mb": 13775,
+     "swapfree_mb": 2047,
+     "pswpin": 0,
+     "pswpout": 126,
+     "temperatura_C": 41.875,
+     "frecuencia_mhz": 1177.6,
+     "fclk_mhz": 400,
+     "socclk_mhz": 400,
+     "ppt_w": 4.0
+    },
+    {
+     "t": 1795303239.079,
+     "memavailable_mb": 13775,
+     "swapfree_mb": 2047,
+     "pswpin": 0,
+     "pswpout": 126,
+     "temperatura_C": 41.875,
+     "frecuencia_mhz": 1187.4,
+     "fclk_mhz": 1200,
+     "socclk_mhz": 400,
+     "ppt_w": 4.0
+    },
+    {
+     "t": 1795303241.083,
+     "memavailable_mb": 13775,
+     "swapfree_mb": 2047,
+     "pswpin": 0,
+     "pswpout": 126,
+     "temperatura_C": 41.875,
+     "frecuencia_mhz": 1257.3,
+     "fclk_mhz": 400,
+     "socclk_mhz": 400,
+     "ppt_w": 4.0
+    },
+    {
+     "t": 1795303243.087,
+     "memavailable_mb": 13775,
+     "swapfree_mb": 2047,
+     "pswpin": 0,
+     "pswpout": 126,
+     "temperatura_C": 41.875,
+     "frecuencia_mhz": 1210.4,
+     "fclk_mhz": 400,
+     "socclk_mhz": 400,
+     "ppt_w": 4.0
+    },
+    {
+     "t": 1795303245.09,
+     "memavailable_mb": 13775,
+     "swapfree_mb": 2047,
+     "pswpin": 0,
+     "pswpout": 126,
+     "temperatura_C": 41.875,
+     "frecuencia_mhz": 1200.7,
+     "fclk_mhz": 400,
+     "socclk_mhz": 400,
+     "ppt_w": 4.0
+    },
+    {
+     "t": 1795303247.094,
+     "memavailable_mb": 13775,
+     "swapfree_mb": 2047,
+     "pswpin": 0,
+     "pswpout": 126,
+     "temperatura_C": 41.875,
+     "frecuencia_mhz": 1178.6,
+     "fclk_mhz": 400,
+     "socclk_mhz": 400,
+     "ppt_w": 4.0
+    },
+    {
+     "t": 1795303249.098,
+     "memavailable_mb": 13775,
+     "swapfree_mb": 2047,
+     "pswpin": 0,
+     "pswpout": 126,
+     "temperatura_C": 41.75,
+     "frecuencia_mhz": 1205.3,
+     "fclk_mhz": 400,
+     "socclk_mhz": 400,
+     "ppt_w": 4.0
+    },
+    {
+     "t": 1795303251.102,
+     "memavailable_mb": 13775,
+     "swapfree_mb": 2047,
+     "pswpin": 0,
+     "pswpout": 126,
+     "temperatura_C": 41.75,
+     "frecuencia_mhz": 1216.7,
+     "fclk_mhz": 1200,
+     "socclk_mhz": 400,
+     "ppt_w": 4.0
+    },
+    {
+     "t": 1795303253.106,
+     "memavailable_mb": 13775,
+     "swapfree_mb": 2047,
+     "pswpin": 0,
+     "pswpout": 126,
+     "temperatura_C": 41.75,
+     "frecuencia_mhz": 1186.3,
+     "fclk_mhz": 400,
+     "socclk_mhz": 400,
+     "ppt_w": 4.0
+    },
+    {
+     "t": 1795303255.11,
+     "memavailable_mb": 13776,
+     "swapfree_mb": 2047,
+     "pswpin": 0,
+     "pswpout": 126,
+     "temperatura_C": 41.75,
+     "frecuencia_mhz": 1154.4,
+     "fclk_mhz": 400,
+     "socclk_mhz": 400,
+     "ppt_w": 4.0
+    },
+    {
+     "t": 1795303257.114,
+     "memavailable_mb": 13776,
+     "swapfree_mb": 2047,
+     "pswpin": 0,
+     "pswpout": 126,
+     "temperatura_C": 41.625,
+     "frecuencia_mhz": 1212.1,
+     "fclk_mhz": 400,
+     "socclk_mhz": 400,
+     "ppt_w": 4.0
+    },
+    {
+     "t": 1795303259.117,
+     "memavailable_mb": 13776,
+     "swapfree_mb": 2047,
+     "pswpin": 0,
+     "pswpout": 126,
+     "temperatura_C": 41.625,
+     "frecuencia_mhz": 1263.7,
+     "fclk_mhz": 400,
+     "socclk_mhz": 400,
+     "ppt_w": 4.0
+    },
+    {
+     "t": 1795303261.121,
+     "memavailable_mb": 13776,
+     "swapfree_mb": 2047,
+     "pswpin": 0,
+     "pswpout": 126,
+     "temperatura_C": 41.625,
+     "frecuencia_mhz": 1195.3,
+     "fclk_mhz": 400,
+     "socclk_mhz": 400,
+     "ppt_w": 4.0
+    },
+    {
+     "t": 1795303263.125,
+     "memavailable_mb": 13776,
+     "swapfree_mb": 2047,
+     "pswpin": 0,
+     "pswpout": 126,
+     "temperatura_C": 41.625,
+     "frecuencia_mhz": 1276.3,
+     "fclk_mhz": 400,
+     "socclk_mhz": 400,
+     "ppt_w": 4.0
+    },
+    {
+     "t": 1795303265.129,
+     "memavailable_mb": 13776,
+     "swapfree_mb": 2047,
+     "pswpin": 0,
+     "pswpout": 126,
+     "temperatura_C": 41.625,
+     "frecuencia_mhz": 1165.8,
+     "fclk_mhz": 400,
+     "socclk_mhz": 400,
+     "ppt_w": 4.0
+    },
+    {
+     "t": 1795303267.133,
+     "memavailable_mb": 13776,
+     "swapfree_mb": 2047,
+     "pswpin": 0,
+     "pswpout": 126,
+     "temperatura_C": 41.625,
+     "frecuencia_mhz": 1169.2,
+     "fclk_mhz": 400,
+     "socclk_mhz": 400,
+     "ppt_w": 4.0
+    },
+    {
+     "t": 1795303269.137,
+     "memavailable_mb": 13776,
+     "swapfree_mb": 2047,
+     "pswpin": 0,
+     "pswpout": 126,
+     "temperatura_C": 41.625,
+     "frecuencia_mhz": 1219.0,
+     "fclk_mhz": 1200,
+     "socclk_mhz": 400,
+     "ppt_w": 4.0
+    },
+    {
+     "t": 1795303271.14,
+     "memavailable_mb": 13776,
+     "swapfree_mb": 2047,
+     "pswpin": 0,
+     "pswpout": 126,
+     "temperatura_C": 41.625,
+     "frecuencia_mhz": 1159.9,
+     "fclk_mhz": 400,
+     "socclk_mhz": 400,
+     "ppt_w": 4.0
+    },
+    {
+     "t": 1795303273.144,
+     "memavailable_mb": 13776,
+     "swapfree_mb": 2047,
+     "pswpin": 0,
+     "pswpout": 126,
+     "temperatura_C": 41.5,
+     "frecuencia_mhz": 1225.0,
+     "fclk_mhz": 1200,
+     "socclk_mhz": 400,
+     "ppt_w": 4.0
+    },
+    {
+     "t": 1795303275.148,
+     "memavailable_mb": 13776,
+     "swapfree_mb": 2047,
+     "pswpin": 0,
+     "pswpout": 126,
+     "temperatura_C": 41.5,
+     "frecuencia_mhz": 1220.6,
+     "fclk_mhz": 400,
+     "socclk_mhz": 400,
+     "ppt_w": 4.0
+    },
+    {
+     "t": 1795303277.152,
+     "memavailable_mb": 13776,
+     "swapfree_mb": 2047,
+     "pswpin": 0,
+     "pswpout": 126,
+     "temperatura_C": 41.5,
+     "frecuencia_mhz": 1242.8,
+     "fclk_mhz": 1200,
+     "socclk_mhz": 400,
+     "ppt_w": 5.0
+    },
+    {
+     "t": 1795303279.156,
+     "memavailable_mb": 13776,
+     "swapfree_mb": 2047,
+     "pswpin": 0,
+     "pswpout": 126,
+     "temperatura_C": 41.5,
+     "frecuencia_mhz": 1239.1,
+     "fclk_mhz": 400,
+     "socclk_mhz": 400,
+     "ppt_w": 4.0
+    },
+    {
+     "t": 1795303281.16,
+     "memavailable_mb": 13776,
+     "swapfree_mb": 2047,
+     "pswpin": 0,
+     "pswpout": 126,
+     "temperatura_C": 41.5,
+     "frecuencia_mhz": 1291.2,
+     "fclk_mhz": 400,
+     "socclk_mhz": 400,
+     "ppt_w": 4.0
+    },
+    {
+     "t": 1795303283.164,
+     "memavailable_mb": 13775,
+     "swapfree_mb": 2047,
+     "pswpin": 0,
+     "pswpout": 126,
+     "temperatura_C": 41.5,
+     "frecuencia_mhz": 1159.9,
+     "fclk_mhz": 400,
+     "socclk_mhz": 400,
+     "ppt_w": 4.0
+    },
+    {
+     "t": 1795303285.167,
+     "memavailable_mb": 13775,
+     "swapfree_mb": 2047,
+     "pswpin": 0,
+     "pswpout": 126,
+     "temperatura_C": 41.375,
+     "frecuencia_mhz": 1196.2,
+     "fclk_mhz": 400,
+     "socclk_mhz": 400,
+     "ppt_w": 4.0
+    },
+    {
+     "t": 1795303287.171,
+     "memavailable_mb": 13775,
+     "swapfree_mb": 2047,
+     "pswpin": 0,
+     "pswpout": 126,
+     "temperatura_C": 41.375,
+     "frecuencia_mhz": 1159.9,
+     "fclk_mhz": 400,
+     "socclk_mhz": 400,
+     "ppt_w": 4.0
+    },
+    {
+     "t": 1795303289.175,
+     "memavailable_mb": 13775,
+     "swapfree_mb": 2047,
+     "pswpin": 0,
+     "pswpout": 126,
+     "temperatura_C": 41.375,
+     "frecuencia_mhz": 1159.9,
+     "fclk_mhz": 400,
+     "socclk_mhz": 400,
+     "ppt_w": 4.0
+    },
+    {
+     "t": 1795303291.179,
+     "memavailable_mb": 13775,
+     "swapfree_mb": 2047,
+     "pswpin": 0,
+     "pswpout": 126,
+     "temperatura_C": 41.375,
+     "frecuencia_mhz": 1191.1,
+     "fclk_mhz": 1200,
+     "socclk_mhz": 400,
+     "ppt_w": 4.0
+    },
+    {
+     "t": 1795303293.183,
+     "memavailable_mb": 13775,
+     "swapfree_mb": 2047,
+     "pswpin": 0,
+     "pswpout": 126,
+     "temperatura_C": 41.375,
+     "frecuencia_mhz": 1153.2,
+     "fclk_mhz": 400,
+     "socclk_mhz": 400,
+     "ppt_w": 4.0
+    },
+    {
+     "t": 1795303295.187,
+     "memavailable_mb": 13775,
+     "swapfree_mb": 2047,
+     "pswpin": 0,
+     "pswpout": 126,
+     "temperatura_C": 41.375,
+     "frecuencia_mhz": 1211.1,
+     "fclk_mhz": 400,
+     "socclk_mhz": 400,
+     "ppt_w": 4.0
+    },
+    {
+     "t": 1795303297.19,
+     "memavailable_mb": 13775,
+     "swapfree_mb": 2047,
+     "pswpin": 0,
+     "pswpout": 126,
+     "temperatura_C": 41.375,
+     "frecuencia_mhz": 1313.0,
+     "fclk_mhz": 400,
+     "socclk_mhz": 400,
+     "ppt_w": 4.0
+    },
+    {
+     "t": 1795303299.194,
+     "memavailable_mb": 13775,
+     "swapfree_mb": 2047,
+     "pswpin": 0,
+     "pswpout": 126,
+     "temperatura_C": 41.25,
+     "frecuencia_mhz": 1159.9,
+     "fclk_mhz": 400,
+     "socclk_mhz": 400,
+     "ppt_w": 4.0
+    },
+    {
+     "t": 1795303301.198,
+     "memavailable_mb": 13775,
+     "swapfree_mb": 2047,
+     "pswpin": 0,
+     "pswpout": 126,
+     "temperatura_C": 41.25,
+     "frecuencia_mhz": 1308.6,
+     "fclk_mhz": 1200,
+     "socclk_mhz": 400,
+     "ppt_w": 5.0
+    },
+    {
+     "t": 1795303303.203,
+     "memavailable_mb": 13775,
+     "swapfree_mb": 2047,
+     "pswpin": 0,
+     "pswpout": 126,
+     "temperatura_C": 41.25,
+     "frecuencia_mhz": 1159.9,
+     "fclk_mhz": 400,
+     "socclk_mhz": 400,
+     "ppt_w": 4.0
+    },
+    {
+     "t": 1795303305.206,
+     "memavailable_mb": 13775,
+     "swapfree_mb": 2047,
+     "pswpin": 0,
+     "pswpout": 126,
+     "temperatura_C": 41.25,
+     "frecuencia_mhz": 1189.9,
+     "fclk_mhz": 1200,
+     "socclk_mhz": 400,
+     "ppt_w": 4.0
+    },
+    {
+     "t": 1795303307.209,
+     "memavailable_mb": 13775,
+     "swapfree_mb": 2047,
+     "pswpin": 0,
+     "pswpout": 126,
+     "temperatura_C": 41.25,
+     "frecuencia_mhz": 1176.5,
+     "fclk_mhz": 1200,
+     "socclk_mhz": 400,
+     "ppt_w": 4.0
+    },
+    {
+     "t": 1795303309.215,
+     "memavailable_mb": 13776,
+     "swapfree_mb": 2047,
+     "pswpin": 0,
+     "pswpout": 126,
+     "temperatura_C": 41.25,
+     "frecuencia_mhz": 1213.1,
+     "fclk_mhz": 400,
+     "socclk_mhz": 400,
+     "ppt_w": 4.0
+    },
+    {
+     "t": 1795303311.218,
+     "memavailable_mb": 13776,
+     "swapfree_mb": 2047,
+     "pswpin": 0,
+     "pswpout": 126,
+     "temperatura_C": 41.25,
+     "frecuencia_mhz": 1159.9,
+     "fclk_mhz": 400,
+     "socclk_mhz": 400,
+     "ppt_w": 4.0
+    },
+    {
+     "t": 1795303313.222,
+     "memavailable_mb": 13776,
+     "swapfree_mb": 2047,
+     "pswpin": 0,
+     "pswpout": 126,
+     "temperatura_C": 41.25,
+     "frecuencia_mhz": 1180.2,
+     "fclk_mhz": 1200,
+     "socclk_mhz": 400,
+     "ppt_w": 4.0
+    },
+    {
+     "t": 1795303315.226,
+     "memavailable_mb": 13776,
+     "swapfree_mb": 2047,
+     "pswpin": 0,
+     "pswpout": 126,
+     "temperatura_C": 41.125,
+     "frecuencia_mhz": 1195.4,
+     "fclk_mhz": 1200,
+     "socclk_mhz": 400,
+     "ppt_w": 4.0
+    }
+   ],
+   "resumen": {
+    "muestras": 90,
+    "memavailable_min_mb": 13762,
+    "memoria_bajo_umbral": false,
+    "umbral_mb": 1024,
+    "fase_estable": {
+     "muestras": 89,
+     "memavailable_min_mb": 13762,
+     "pswpin_paginas": 0,
+     "pswpout_paginas": 0,
+     "temperatura_media_C": 42.04,
+     "temperatura_max_C": 43.25,
+     "frecuencia_media_mhz": 1220.4,
+     "fclk_mhz": {
+      "400": 0.652,
+      "1200": 0.348
+     },
+     "socclk_mhz": {
+      "400": 1.0
+     },
+     "ppt_media_w": 4.06
+    }
+   }
+  }
+ },
+ "construccion": [
+  {
+   "intento": 1,
+   "construccion": {
+    "ok": true,
+    "rc": 0,
+    "ciclo": 108,
+    "registro": {
+     "distribucion": "microk8s",
+     "accion": "construir",
+     "ciclo": 108,
+     "rc": 0,
+     "modo_medicion": true,
+     "sin_carga": true,
+     "inicio": 1795303318.3560116,
+     "fin": 1795304188.194259,
+     "duracion_total_s": 869.838247399,
+     "fases": {
+      "tf_construir": {
+       "inicio": 1795303318.3579597,
+       "fin": 1795303361.489384,
+       "duracion_s": 43.131424077
+      },
+      "huellas": {
+       "inicio": 1795303361.495121,
+       "fin": 1795303374.1030679,
+       "duracion_s": 12.607946783
+      },
+      "ansible": {
+       "inicio": 1795303374.1085875,
+       "fin": 1795304188.1882062,
+       "duracion_s": 814.079618676
+      }
+     },
+     "log": "/home/coto/universidad/5to_a\u00f1o/tesis/data/campana/b08_microk8s/registros/despliegue_microk8s_construir_c108.log"
+    },
+    "rapl": {
+     "energy_uj_inicio": 41821975556,
+     "energy_uj_fin": 46820123436,
+     "desbordamiento": false,
+     "energia_J": 4998.148,
+     "t_inicio": 1795303318.335,
+     "t_fin": 1795304188.216,
+     "potencia_media_W": 5.746
+    },
+    "red": {
+     "inicio": {
+      "t": 1795303318.343,
+      "interfaces": {
+       "wlp3s0": {
+        "rx": 3113016899,
+        "tx": 17908796
+       },
+       "virbr2": {
+        "rx": 0,
+        "tx": 0
+       },
+       "virbr0": {
+        "rx": 0,
+        "tx": 0
+       }
+      }
+     },
+     "fin": {
+      "t": 1795304188.225,
+      "interfaces": {
+       "wlp3s0": {
+        "rx": 5422763080,
+        "tx": 27529422
+       },
+       "virbr2": {
+        "rx": 0,
+        "tx": 0
+       },
+       "virbr0": {
+        "rx": 0,
+        "tx": 0
+       },
+       "virbr1": {
+        "rx": 12040586,
+        "tx": 2235636058
+       }
+      }
+     },
+     "delta": {
+      "wlp3s0": {
+       "rx": 2309746181,
+       "tx": 9620626
+      },
+      "virbr2": {
+       "rx": 0,
+       "tx": 0
+      },
+      "virbr0": {
+       "rx": 0,
+       "tx": 0
+      },
+      "virbr1": {
+       "rx": 12040586,
+       "tx": 2235636058
+      }
+     }
+    },
+    "fases_s": {
+     "tf_construir": 43.131,
+     "huellas": 12.608,
+     "ansible": 814.08
+    }
+   },
+   "verificacion": {
+    "ok": true,
+    "fallidas": [],
+    "intentos": 1,
+    "espera_s": 1.8,
+    "comprobaciones": {
+     "nodos_ready": {
+      "ok": true,
+      "listos": [
+       "microk8s-node1",
+       "microk8s-node2",
+       "microk8s-node3"
+      ]
+     },
+     "vip_plano_control": {
+      "ok": true,
+      "ip": "192.168.100.100",
+      "http": "401"
+     },
+     "vip_servicio": {
+      "ok": true,
+      "ip": "192.168.100.150",
+      "sha256_iteraciones": 300,
+      "respuesta_prefijo": "eebe5aba7c52ba40"
+     },
+     "titulares": {
+      "ok": true,
+      "nodo_vip_plano_control": "microk8s-node1",
+      "nodo_vip_servicio": "microk8s-node1",
+      "nodo_pod": "microk8s-node2"
+     },
+     "aplicacion": {
+      "ok": true,
+      "limite_cpu": "2",
+      "solicitud_cpu": "500m",
+      "esperado": {
+       "limite": "2000m",
+       "solicitud": "500m"
+      },
+      "replicas_listas": "1"
+     }
+    }
+   }
+  }
+ ],
+ "rtt": {
+  "muestras": 20,
+  "intervalo_s": 0.2,
+  "t_inicio": 1795304190.053,
+  "host": {
+   "vip_servicio": {
+    "enviados": 20,
+    "recibidos": 20,
+    "perdida_pct": 0.0,
+    "min_ms": 0.178,
+    "media_ms": 0.241,
+    "max_ms": 0.337,
+    "mdev_ms": 0.037
+   },
+   "vip_plano_control": {
+    "enviados": 20,
+    "recibidos": 20,
+    "perdida_pct": 0.0,
+    "min_ms": 0.14,
+    "media_ms": 0.254,
+    "max_ms": 0.355,
+    "mdev_ms": 0.049
+   },
+   "nodo_192.168.100.11": {
+    "enviados": 20,
+    "recibidos": 20,
+    "perdida_pct": 0.0,
+    "min_ms": 0.136,
+    "media_ms": 0.218,
+    "max_ms": 0.354,
+    "mdev_ms": 0.049
+   },
+   "nodo_192.168.100.12": {
+    "enviados": 20,
+    "recibidos": 20,
+    "perdida_pct": 0.0,
+    "min_ms": 0.219,
+    "media_ms": 0.278,
+    "max_ms": 0.356,
+    "mdev_ms": 0.032
+   },
+   "nodo_192.168.100.13": {
+    "enviados": 20,
+    "recibidos": 20,
+    "perdida_pct": 0.0,
+    "min_ms": 0.218,
+    "media_ms": 0.282,
+    "max_ms": 0.354,
+    "mdev_ms": 0.029
+   }
+  },
+  "entre_nodos": {
+   "192.168.100.11->192.168.100.12": {
+    "enviados": 20,
+    "recibidos": 20,
+    "perdida_pct": 0.0,
+    "min_ms": 0.353,
+    "media_ms": 0.429,
+    "max_ms": 0.477,
+    "mdev_ms": 0.033
+   },
+   "192.168.100.11->192.168.100.13": {
+    "enviados": 20,
+    "recibidos": 20,
+    "perdida_pct": 0.0,
+    "min_ms": 0.174,
+    "media_ms": 0.387,
+    "max_ms": 0.822,
+    "mdev_ms": 0.134
+   },
+   "192.168.100.12->192.168.100.11": {
+    "enviados": 20,
+    "recibidos": 20,
+    "perdida_pct": 0.0,
+    "min_ms": 0.255,
+    "media_ms": 0.425,
+    "max_ms": 0.555,
+    "mdev_ms": 0.061
+   },
+   "192.168.100.12->192.168.100.13": {
+    "enviados": 20,
+    "recibidos": 20,
+    "perdida_pct": 0.0,
+    "min_ms": 0.336,
+    "media_ms": 0.471,
+    "max_ms": 0.619,
+    "mdev_ms": 0.062
+   },
+   "192.168.100.13->192.168.100.11": {
+    "enviados": 20,
+    "recibidos": 20,
+    "perdida_pct": 0.0,
+    "min_ms": 0.318,
+    "media_ms": 0.44,
+    "max_ms": 0.521,
+    "mdev_ms": 0.046
+   },
+   "192.168.100.13->192.168.100.12": {
+    "enviados": 20,
+    "recibidos": 20,
+    "perdida_pct": 0.0,
+    "min_ms": 0.351,
+    "media_ms": 0.445,
+    "max_ms": 0.584,
+    "mdev_ms": 0.045
+   }
+  },
+  "t_fin": 1795304237.184
+ },
+ "plano_control": {
+  "t": 1795304239.562,
+  "nodos": {
+   "192.168.100.11": {
+    "snap.microk8s.daemon-kubelite.service": {
+     "procesos": [
+      [
+       10763,
+       "kubelite"
+      ]
+     ],
+     "por_nombre": {
+      "kubelite": 1
+     }
+    },
+    "snap.microk8s.daemon-k8s-dqlite.service": {
+     "procesos": [
+      [
+       17075,
+       "k8s-dqlite"
+      ]
+     ],
+     "por_nombre": {
+      "k8s-dqlite": 1
+     }
+    },
+    "snap.microk8s.daemon-containerd.service": {
+     "procesos": [
+      [
+       9613,
+       "containerd"
+      ],
+      [
+       12156,
+       "containerd-shim"
+      ],
+      [
+       12240,
+       "containerd-shim"
+      ],
+      [
+       12325,
+       "containerd-shim"
+      ],
+      [
+       12887,
+       "containerd-shim"
+      ],
+      [
+       13992,
+       "containerd-shim"
+      ],
+      [
+       18034,
+       "containerd-shim"
+      ]
+     ],
+     "por_nombre": {
+      "containerd": 1,
+      "containerd-shim": 6
+     }
+    }
+   },
+   "192.168.100.12": {
+    "snap.microk8s.daemon-kubelite.service": {
+     "procesos": [
+      [
+       14202,
+       "kubelite"
+      ]
+     ],
+     "por_nombre": {
+      "kubelite": 1
+     }
+    },
+    "snap.microk8s.daemon-k8s-dqlite.service": {
+     "procesos": [
+      [
+       14189,
+       "k8s-dqlite"
+      ]
+     ],
+     "por_nombre": {
+      "k8s-dqlite": 1
+     }
+    },
+    "snap.microk8s.daemon-containerd.service": {
+     "procesos": [
+      [
+       9088,
+       "containerd-shim"
+      ],
+      [
+       12863,
+       "containerd-shim"
+      ],
+      [
+       13163,
+       "containerd-shim"
+      ],
+      [
+       13783,
+       "containerd"
+      ],
+      [
+       16198,
+       "containerd-shim"
+      ]
+     ],
+     "por_nombre": {
+      "containerd-shim": 4,
+      "containerd": 1
+     }
+    }
+   },
+   "192.168.100.13": {
+    "snap.microk8s.daemon-kubelite.service": {
+     "procesos": [
+      [
+       14052,
+       "kubelite"
+      ]
+     ],
+     "por_nombre": {
+      "kubelite": 1
+     }
+    },
+    "snap.microk8s.daemon-k8s-dqlite.service": {
+     "procesos": [
+      [
+       14040,
+       "k8s-dqlite"
+      ]
+     ],
+     "por_nombre": {
+      "k8s-dqlite": 1
+     }
+    },
+    "snap.microk8s.daemon-containerd.service": {
+     "procesos": [
+      [
+       11009,
+       "containerd-shim"
+      ],
+      [
+       11075,
+       "containerd-shim"
+      ],
+      [
+       13541,
+       "containerd"
+      ]
+     ],
+     "por_nombre": {
+      "containerd-shim": 2,
+      "containerd": 1
+     }
+    }
+   }
+  }
+ },
+ "corridas": [
+  {
+   "escenario": "idle",
+   "repeticion": 1,
+   "ronda": "plan",
+   "rc": 0,
+   "estado": "valida",
+   "motivos": [],
+   "metadatos": "data/campana/b08_microk8s/metadatos/microk8s_idle_r01.json"
+  },
+  {
+   "escenario": "media",
+   "repeticion": 1,
+   "ronda": "plan",
+   "rc": 0,
+   "estado": "valida",
+   "motivos": [],
+   "metadatos": "data/campana/b08_microk8s/metadatos/microk8s_media_r01.json"
+  },
+  {
+   "escenario": "alta",
+   "repeticion": 1,
+   "ronda": "plan",
+   "rc": 0,
+   "estado": "valida",
+   "motivos": [],
+   "metadatos": "data/campana/b08_microk8s/metadatos/microk8s_alta_r01.json"
+  },
+  {
+   "escenario": "idle",
+   "repeticion": 2,
+   "ronda": "plan",
+   "rc": 0,
+   "estado": "valida",
+   "motivos": [],
+   "metadatos": "data/campana/b08_microk8s/metadatos/microk8s_idle_r02.json"
+  },
+  {
+   "escenario": "media",
+   "repeticion": 2,
+   "ronda": "plan",
+   "rc": 0,
+   "estado": "valida",
+   "motivos": [],
+   "metadatos": "data/campana/b08_microk8s/metadatos/microk8s_media_r02.json"
+  },
+  {
+   "escenario": "alta",
+   "repeticion": 2,
+   "ronda": "plan",
+   "rc": 0,
+   "estado": "valida",
+   "motivos": [],
+   "metadatos": "data/campana/b08_microk8s/metadatos/microk8s_alta_r02.json"
+  }
+ ],
+ "almacenamiento": {
+  "t": 1795306478.758,
+  "directorios_de_containerd_incluidos_en": "los de la distribuci\u00f3n (se informan tambi\u00e9n aparte)",
+  "nodos": {
+   "192.168.100.11": {
+    "directorios": {
+     "/var/snap/microk8s": 2250911744,
+     "/var/lib/snapd/snaps/microk8s_9092.snap": 181387264,
+     "/var/snap/microk8s/common/var/lib/containerd": 1277480960
+    },
+    "df_raiz": {
+     "tamano_bytes": 50884108288,
+     "usado_bytes": 3954110464,
+     "libre_bytes": 46913220608
+    },
+    "imagenes": 55,
+    "contenido_bytes": 350257152
+   },
+   "192.168.100.12": {
+    "directorios": {
+     "/var/snap/microk8s": 2283069440,
+     "/var/lib/snapd/snaps/microk8s_9092.snap": 181387264,
+     "/var/snap/microk8s/common/var/lib/containerd": 1388716032
+    },
+    "df_raiz": {
+     "tamano_bytes": 50884108288,
+     "usado_bytes": 4038434816,
+     "libre_bytes": 46828896256
+    },
+    "imagenes": 55,
+    "contenido_bytes": 384524288
+   },
+   "192.168.100.13": {
+    "directorios": {
+     "/var/snap/microk8s": 1869737984,
+     "/var/lib/snapd/snaps/microk8s_9092.snap": 181387264,
+     "/var/snap/microk8s/common/var/lib/containerd": 1148973056
+    },
+    "df_raiz": {
+     "tamano_bytes": 50884108288,
+     "usado_bytes": 3803914240,
+     "libre_bytes": 47063416832
+    },
+    "imagenes": 55,
+    "contenido_bytes": 320888832
+   }
+  },
+  "qcow2": {
+   "microk8s-node2:vda": {
+    "ruta": "/var/lib/libvirt/images/microk8s-node2-disk.qcow2",
+    "capacidad_bytes": 53687091200,
+    "asignado_bytes_libvirt": 4343803904,
+    "actual_size_qemu_img": 4343803904
+   },
+   "microk8s-node1:vda": {
+    "ruta": "/var/lib/libvirt/images/microk8s-node1-disk.qcow2",
+    "capacidad_bytes": 53687091200,
+    "asignado_bytes_libvirt": 4490133504,
+    "actual_size_qemu_img": 4490133504
+   },
+   "microk8s-node3:vda": {
+    "ruta": "/var/lib/libvirt/images/microk8s-node3-disk.qcow2",
+    "capacidad_bytes": 53687091200,
+    "asignado_bytes_libvirt": 4087345152,
+    "actual_size_qemu_img": 4087345152
+   }
+  },
+  "escrito_disco_idle": {
+   "idle_1": {
+    "t_inicio": 1795304396.004,
+    "t_fin": 1795304576.004,
+    "bytes_por_nodo": {
+     "192.168.100.11:9100": 37871616,
+     "192.168.100.12:9100": 34684928,
+     "192.168.100.13:9100": 34603008
+    }
+   },
+   "idle_2": {
+    "t_inicio": 1795305512.635,
+    "t_fin": 1795305692.635,
+    "bytes_por_nodo": {
+     "192.168.100.11:9100": 39448576,
+     "192.168.100.12:9100": 33062912,
+     "192.168.100.13:9100": 33988608
+    }
+   }
+  }
+ },
+ "corrida_fallo": {
+  "rc": 0,
+  "estado": "valida",
+  "motivos": [],
+  "metadatos": "data/campana/b08_microk8s/metadatos/microk8s_media-fallo_r01.json"
+ },
+ "destruccion": {
+  "ok": true,
+  "rc": 0,
+  "ciclo": 108,
+  "registro": {
+   "distribucion": "microk8s",
+   "accion": "destruir",
+   "ciclo": 108,
+   "rc": 0,
+   "modo_medicion": true,
+   "sin_carga": true,
+   "inicio": 1795306859.8920245,
+   "fin": 1795306866.7838292,
+   "duracion_total_s": 6.891804609,
+   "fases": {
+    "tf_destruir": {
+     "inicio": 1795306859.894193,
+     "fin": 1795306866.7786977,
+     "duracion_s": 6.884504986
+    }
+   },
+   "log": "/home/coto/universidad/5to_a\u00f1o/tesis/data/campana/b08_microk8s/registros/despliegue_microk8s_destruir_c108.log"
+  }
+ },
+ "respaldo_k6": {
+  "destino": "/home/coto/tesis_respaldo/k6-crudo/campana/b08_microk8s",
+  "archivos": {
+   "microk8s_alta_r01.json.gz": "a41262b03cd9891bfc3f73bcd83b7ae0f802520bb8c46b413f412e477aabdece",
+   "microk8s_alta_r02.json.gz": "f73094339b2402602dc7e16ede7c807af2a217df60d2cdb164009e9d24a949d0",
+   "microk8s_idle_r01.json.gz": "5ff8cbd607ff22070feb517424e79b041dbfd9f6c0718c77da2c30f6681dcc0a",
+   "microk8s_idle_r02.json.gz": "b16382cd2c6cfc75ea91be558fcd84f4d0d2d41e7f6f2ba6f6025d04c43d7367",
+   "microk8s_media-fallo_r01.json.gz": "7a9003a12f9e253e58c4b167b94d476c4ffe2391590d635cd01e9be6fa8406c5",
+   "microk8s_media_r01.json.gz": "e4afc064d8f4c10b00d60d7c076aad4cd565af1c106c850ae1d1f4543d2a4748",
+   "microk8s_media_r02.json.gz": "d7be77411e45de696355c4b11d6343907dfe4ae31d6969b8aeebaaf9906e1d99"
+  }
+ }
+}

@@ -1,0 +1,17 @@
+rotulo,bloque,distribucion,jornada,idle_media_W,nivel_idle,referencia_W
+exploratorio,1,k3s,1,4.948,1,2.158
+exploratorio,1,microk8s,1,5.021,1,2.185
+exploratorio,2,k3s,1,4.909,1,2.185
+exploratorio,2,microk8s,1,5.037,1,2.405
+exploratorio,3,k3s,1,4.921,1,2.27
+exploratorio,3,microk8s,1,5.032,1,2.217
+exploratorio,4,k3s,2,4.947,1,2.243
+exploratorio,4,microk8s,2,5.011,1,2.198
+exploratorio,5,k3s,2,4.938,1,2.219
+exploratorio,5,microk8s,2,5.01,1,2.243
+exploratorio,6,k3s,2,4.869,1,2.214
+exploratorio,6,microk8s,2,4.984,1,2.205
+exploratorio,7,k3s,3,4.93,1,2.237
+exploratorio,7,microk8s,3,4.987,1,2.223
+exploratorio,8,k3s,3,4.934,1,2.281
+exploratorio,8,microk8s,3,4.992,1,2.253

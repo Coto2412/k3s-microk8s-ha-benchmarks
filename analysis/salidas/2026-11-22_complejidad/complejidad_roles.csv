@@ -1,0 +1,17 @@
+distribucion,rol,especifico,tareas,handlers
+k3s,chrony,False,5,1
+k3s,common,False,9,0
+k3s,k3s_server,True,12,2
+k3s,kube_state_metrics,False,2,0
+k3s,kube_vip,False,2,0
+k3s,nginx_referencia,False,2,0
+k3s,node_exporter,False,14,2
+k3s,ssh_config,False,8,1
+microk8s,chrony,False,5,1
+microk8s,common,False,9,0
+microk8s,kube_state_metrics,False,3,0
+microk8s,kube_vip,False,5,0
+microk8s,microk8s_server,True,28,0
+microk8s,nginx_referencia,False,3,0
+microk8s,node_exporter,False,14,2
+microk8s,ssh_config,False,8,1

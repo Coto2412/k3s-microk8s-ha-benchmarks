@@ -1,0 +1,67 @@
+bloque,distribucion,base,regla,detalle
+1,k3s,k3s_alta_r01,fallidas o descartadas en la fase estable,"fallidas 0, descartadas 39; resultado, no excluye"
+1,k3s,k3s_alta_r02,fallidas o descartadas en la fase estable,"fallidas 0, descartadas 17; resultado, no excluye"
+1,microk8s,microk8s_alta_r01,swap en la fase estable,1 páginas; covariable
+1,microk8s,microk8s_alta_r01,fallidas o descartadas en la fase estable,"fallidas 0, descartadas 31; resultado, no excluye"
+1,microk8s,microk8s_alta_r02,swap en la fase estable,897 páginas; covariable
+1,microk8s,microk8s_alta_r02,fallidas o descartadas en la fase estable,"fallidas 0, descartadas 40; resultado, no excluye"
+1,microk8s,microk8s_idle_r02,swap en la fase estable,1316 páginas; covariable
+2,k3s,k3s_alta_r01,fallidas o descartadas en la fase estable,"fallidas 0, descartadas 38; resultado, no excluye"
+2,k3s,k3s_alta_r02,fallidas o descartadas en la fase estable,"fallidas 0, descartadas 34; resultado, no excluye"
+2,microk8s,microk8s_alta_r01,swap en la fase estable,6 páginas; covariable
+2,microk8s,microk8s_alta_r01,fallidas o descartadas en la fase estable,"fallidas 0, descartadas 80; resultado, no excluye"
+2,microk8s,microk8s_alta_r02,swap en la fase estable,14 páginas; covariable
+2,microk8s,microk8s_alta_r02,fallidas o descartadas en la fase estable,"fallidas 0, descartadas 89; resultado, no excluye"
+2,microk8s,microk8s_idle_r01,swap en la fase estable,8 páginas; covariable
+2,microk8s,microk8s_media_r01,swap en la fase estable,18 páginas; covariable
+2,microk8s,microk8s_media_r02,swap en la fase estable,6 páginas; covariable
+3,k3s,k3s_alta_r01,fallidas o descartadas en la fase estable,"fallidas 0, descartadas 25; resultado, no excluye"
+3,k3s,k3s_alta_r02,swap en la fase estable,1 páginas; covariable
+3,k3s,k3s_alta_r02,fallidas o descartadas en la fase estable,"fallidas 0, descartadas 40; resultado, no excluye"
+3,k3s,k3s_media-fallo_r01,swap en la fase estable,38 páginas; covariable
+3,microk8s,microk8s_alta_r01,swap en la fase estable,1 páginas; covariable
+3,microk8s,microk8s_alta_r01,fallidas o descartadas en la fase estable,"fallidas 0, descartadas 64; resultado, no excluye"
+3,microk8s,microk8s_alta_r02,swap en la fase estable,399 páginas; covariable
+3,microk8s,microk8s_alta_r02,fallidas o descartadas en la fase estable,"fallidas 0, descartadas 70; resultado, no excluye"
+3,microk8s,microk8s_idle_r01,swap en la fase estable,14 páginas; covariable
+3,microk8s,microk8s_idle_r02,swap en la fase estable,1 páginas; covariable
+3,microk8s,microk8s_media-fallo_r01,swap en la fase estable,125 páginas; covariable
+3,microk8s,microk8s_media_r01,swap en la fase estable,3 páginas; covariable
+3,microk8s,microk8s_media_r02,swap en la fase estable,17 páginas; covariable
+4,k3s,k3s_alta_r01,fallidas o descartadas en la fase estable,"fallidas 0, descartadas 35; resultado, no excluye"
+4,k3s,k3s_alta_r02,fallidas o descartadas en la fase estable,"fallidas 0, descartadas 32; resultado, no excluye"
+4,microk8s,microk8s_alta_r01,fallidas o descartadas en la fase estable,"fallidas 0, descartadas 49; resultado, no excluye"
+4,microk8s,microk8s_alta_r02,fallidas o descartadas en la fase estable,"fallidas 0, descartadas 11; resultado, no excluye"
+5,k3s,k3s_alta_r01,fallidas o descartadas en la fase estable,"fallidas 0, descartadas 31; resultado, no excluye"
+5,k3s,k3s_alta_r02,fallidas o descartadas en la fase estable,"fallidas 0, descartadas 30; resultado, no excluye"
+5,microk8s,microk8s_alta_r01,swap en la fase estable,2030 páginas; covariable
+5,microk8s,microk8s_alta_r01,fallidas o descartadas en la fase estable,"fallidas 0, descartadas 74; resultado, no excluye"
+5,microk8s,microk8s_alta_r02,swap en la fase estable,671 páginas; covariable
+5,microk8s,microk8s_alta_r02,fallidas o descartadas en la fase estable,"fallidas 0, descartadas 39; resultado, no excluye"
+5,microk8s,microk8s_idle_r01,desbordamiento de RAPL,corregido con max_energy_range_uj
+5,microk8s,microk8s_idle_r01,desbordamiento de Scaphandre,1 intervalo(s) descartado(s)
+5,microk8s,microk8s_idle_r02,swap en la fase estable,108 páginas; covariable
+6,k3s,k3s_alta_r01,fallidas o descartadas en la fase estable,"fallidas 0, descartadas 51; resultado, no excluye"
+6,k3s,k3s_alta_r02,fallidas o descartadas en la fase estable,"fallidas 0, descartadas 31; resultado, no excluye"
+6,k3s,k3s_media-fallo_r01,swap en la fase estable,18 páginas; covariable
+6,k3s,k3s_media_r01,swap en la fase estable,4 páginas; covariable
+6,microk8s,microk8s_alta_r01,swap en la fase estable,3256 páginas; covariable
+6,microk8s,microk8s_alta_r01,fallidas o descartadas en la fase estable,"fallidas 0, descartadas 60; resultado, no excluye"
+6,microk8s,microk8s_alta_r02,fallidas o descartadas en la fase estable,"fallidas 0, descartadas 36; resultado, no excluye"
+6,microk8s,microk8s_media-fallo_r01,swap en la fase estable,1 páginas; covariable
+7,k3s,k3s_alta_r01,fallidas o descartadas en la fase estable,"fallidas 0, descartadas 40; resultado, no excluye"
+7,k3s,k3s_alta_r02,fallidas o descartadas en la fase estable,"fallidas 0, descartadas 46; resultado, no excluye"
+7,microk8s,microk8s_alta_r01,fallidas o descartadas en la fase estable,"fallidas 0, descartadas 106; resultado, no excluye"
+7,microk8s,microk8s_alta_r02,fallidas o descartadas en la fase estable,"fallidas 0, descartadas 43; resultado, no excluye"
+8,k3s,k3s_alta_r01,fallidas o descartadas en la fase estable,"fallidas 0, descartadas 47; resultado, no excluye"
+8,k3s,k3s_alta_r02,fallidas o descartadas en la fase estable,"fallidas 0, descartadas 35; resultado, no excluye"
+8,microk8s,microk8s_alta_r01,swap en la fase estable,1 páginas; covariable
+8,microk8s,microk8s_alta_r01,fallidas o descartadas en la fase estable,"fallidas 0, descartadas 82; resultado, no excluye"
+8,microk8s,microk8s_alta_r02,swap en la fase estable,1 páginas; covariable
+8,microk8s,microk8s_alta_r02,fallidas o descartadas en la fase estable,"fallidas 0, descartadas 58; resultado, no excluye"
+8,microk8s,microk8s_idle_r01,swap en la fase estable,4 páginas; covariable
+8,microk8s,microk8s_idle_r02,swap en la fase estable,16 páginas; covariable
+8,microk8s,microk8s_media-fallo_r01,swap en la fase estable,6 páginas; covariable
+8,microk8s,microk8s_media_r01,swap en la fase estable,2 páginas; covariable
+8,microk8s,microk8s_media_r02,swap en la fase estable,3 páginas; covariable
+2,microk8s,tramo,desbordamiento de RAPL en la construcción,corregido

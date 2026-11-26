@@ -162,7 +162,8 @@ def figuras(salida, corridas, celdas, cache, rotulo):
     """T-26.5: solo donde los datos son extensos (potencia por bloque, espectro de latencia, recuperación); el resto va en CSV."""
     from analysis import figuras as fg
     normales = [f for f in corridas if f["incluida"] and not f["fallo"]]
-    fg.fig_bloques(celdas, os.path.join(salida, "figura_potencia_bloques.pdf"), rotulo)
+    jornadas = {int(f["bloque"]): f["jornada"] for f in normales if f.get("jornada") is not None}
+    fg.fig_bloques(celdas, os.path.join(salida, "figura_potencia_bloques.pdf"), rotulo, jornadas)
     if any(f["escenario"] != "idle" for f in normales):
         fg.fig_espectro(normales, cache, os.path.join(salida, "figura_espectro_latencia.pdf"), rotulo)
     rec = [dict(f, repeticion=f["bloque"]) for f in corridas if f["fallo"] and f["incluida"] and f.get("restauracion") is not None]

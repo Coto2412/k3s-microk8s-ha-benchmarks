@@ -1,0 +1,3 @@
+distribucion,tareas_rol_servidor,tareas_totales,lineas_iac_comunes,lineas_iac_especificas,tareas_por_nodo_adicional,ordenes_por_nodo_adicional,restriccion: uniones secuenciales (throttle),restriccion: retención de actualizaciones del snap,restriccion: tareas con reintentos (retries),restriccion: esperas de disponibilidad de la API,restriccion: regeneración de certificados,restriccion: reinicios de la distribución,restriccion: servicio enmascarado o desactivado,restriccion: token de unión por nodo
+k3s,14,60,667,114,2,1,0,0,0,2,0,0,0,0
+microk8s,28,79,667,227,7,5,1,1,4,5,2,3,1,1

@@ -1,0 +1,17 @@
+rotulo,distribucion,bloque,nodo_fallado_lideraba,notready_s
+exploratorio (descriptivo),k3s,1,True,78.1
+exploratorio (descriptivo),microk8s,1,False,52.1
+exploratorio (descriptivo),k3s,2,True,74.1
+exploratorio (descriptivo),microk8s,2,True,111.7
+exploratorio (descriptivo),k3s,3,True,75.6
+exploratorio (descriptivo),microk8s,3,True,112.9
+exploratorio (descriptivo),k3s,4,True,74.2
+exploratorio (descriptivo),microk8s,4,True,116.5
+exploratorio (descriptivo),k3s,5,True,67.7
+exploratorio (descriptivo),microk8s,5,True,114.9
+exploratorio (descriptivo),k3s,6,True,76.5
+exploratorio (descriptivo),microk8s,6,True,114.1
+exploratorio (descriptivo),k3s,7,True,69.5
+exploratorio (descriptivo),microk8s,7,False,43.2
+exploratorio (descriptivo),k3s,8,True,74.8
+exploratorio (descriptivo),microk8s,8,True,110.9

@@ -1,0 +1,5 @@
+rotulo,covariable,n_tramos,spearman_rho,p_sin_ajuste
+exploratorio,referencia_W,16,0.037,0.8923
+exploratorio,temperatura_media_C,16,0.662,0.0052
+exploratorio,frecuencia_media_mhz,16,0.059,0.8287
+exploratorio,memavailable_min_host_mb,16,-0.747,0.0009
