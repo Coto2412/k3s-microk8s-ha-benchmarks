@@ -87,6 +87,18 @@ En las 16, la secuencia de eventos y las demás fuentes cumplen. Los umbrales no
 - **Niveles idle y covariables:** `exploratorio_niveles_idle.csv` y `exploratorio_covariables_idle.csv`.
 - **Referencia sin VMs:** de 2,158 a 2,405 W en los 16 tramos.
 
+## 5b. Desfase de ~1 W entre sesiones (T-24.4)
+
+- **Diagnóstico** (`evidencia_E6.md` §2.6 a 2.8, 18 y 19-nov):
+  - ningún factor cumplió la regla;
+  - ksm, haltpoll, emulatorpin y fclk quedaron descartados y cstates, no concluyente;
+  - el mecanismo no se identificó.
+- **En la campaña, el desfase no apareció.** La idle por tramo varió 0,079 W en K3s (4,869 a 4,948 W) y 0,053 W en MicroK8s (4,984 a 5,037 W), en 3 jornadas y 16 construcciones (`celdas.csv`). En la Etapa 3, los saltos entre sesiones eran cercanos a 1 W.
+- **Lectura.**
+  - El protocolo de la campaña contuvo el desfase: reinicio antes de cada jornada, una sola activación del modo medición por jornada y construcción desde cero en cada tramo.
+  - La variación residual entre construcciones (hasta ≈ 0,07 W) es común a ambas distribuciones dentro de un bloque, y el diseño pareado la absorbe.
+  - La causa del salto sigue como limitación declarada.
+
 ## 6. Complementarios
 
 - **Complejidad** (`2026-11-22_complejidad/`): sin cambios respecto de `evidencia_E9.md` §2.

@@ -84,12 +84,12 @@ def snapshot(url, datos_prom, destino, copiar):
 
 def preparar_fallo(a, acc, tit):
     """Nodo a fallar = titular de la .100 y la .150 a la vez; el pod de NGINX no puede estar en él (se mueve si coincide).
-    Cada VIP tiene su lease: si los titulares difieren, se reinicia kube-vip (hasta 3 veces) para que se vuelvan a elegir."""
+    Cada VIP tiene su lease: si los titulares difieren, se reinicia kube-vip (hasta --reinicios-kube-vip veces, 3 por defecto) para que se vuelvan a elegir."""
     ip_de = {n: ip for ip, n in nombres_nodos(a.prometheus, a.distribucion).items()}
     reinicios = 0
     while "no determinado" in tit.values() or tit["nodo_vip_plano_control"] != tit["nodo_vip_servicio"]:
-        if reinicios == 3:
-            sys.exit(f"Las VIP siguen en nodos distintos tras 3 reinicios de kube-vip: {tit}")
+        if reinicios == a.reinicios_kube_vip:
+            sys.exit(f"Las VIP siguen en nodos distintos tras {reinicios} reinicios de kube-vip: {tit}")
         rc, out = fallo.reiniciar_kube_vip(a.distribucion, acc, next(iter(ip_de.values())))
         if rc:
             sys.exit(f"No pude reiniciar kube-vip: {out}")
@@ -99,6 +99,31 @@ def preparar_fallo(a, acc, tit):
     nodo = tit["nodo_vip_plano_control"]
     otros = sorted(n for n in ip_de if n != nodo)
     movido = None
+    if a.fallo_pod_en_nodo:  # E9.7: el pod debe estar en el nodo que cae, sin quedar fijado a él
+        img = re.search(r"^nginx_image:\s*(\S+)", open(os.path.join(RAIZ, fallo.DIR_DIST[a.distribucion], "ansible", "group_vars", "all.yml")).read(), re.M).group(1)
+        pre = fallo.predescargar(a.distribucion, acc, list(ip_de.values()), img)
+        if any(rc for rc, _ in pre.values()):
+            sys.exit(f"No pude descargar {img} en todos los nodos: {pre}")
+        desligado = fallo.desligar_manifiesto(a.distribucion, acc, list(ip_de.values()))
+        if any(desligado.values()):
+            sys.exit(f"No pude desligar el manifiesto de la aplicación: {desligado}")
+        # siempre, aunque el pod ya esté ahí: el manifiesto lo fija a app_node con nodeSelector y hay que quitárselo
+        rc, out = fallo.ubicar_pod(a.distribucion, acc, ip_de[otros[0]], nodo, otros)
+        if rc:
+            sys.exit(f"No pude ubicar el pod en {nodo}: {out}")
+        for _ in range(18):
+            time.sleep(5)
+            if titulares(a.prometheus, a.distribucion)["nodo_pod"] == nodo:
+                break
+        else:
+            sys.exit("kube-state-metrics no refleja el pod en el nodo a fallar")
+        _, sel = fallo.ssh(acc, ip_de[otros[0]], f"{fallo.KUBECTL[a.distribucion]} get deployment nginx-referencia "
+                                                  "-o jsonpath='{.spec.template.spec.nodeSelector}'")
+        if sel.strip():
+            sys.exit(f"El despliegue sigue con nodeSelector {sel}: el pod no podría reprogramarse")
+        movido = {"hacia_nodo_fallado": nodo, "nodo_pod_previo": tit["nodo_pod"], "imagen": img,
+                  "predescarga": {ip: rc for ip, (rc, _) in pre.items()}, "manifiesto_desligado": desligado, "node_selector": None}
+        return nodo, ip_de[nodo], ip_de[otros[0]], movido, reinicios
     if tit["nodo_pod"] == nodo:
         rc, out = fallo.mover_pod(a.distribucion, acc, ip_de[otros[0]], otros[0])
         if rc:
@@ -132,7 +157,11 @@ def main():
     ap.add_argument("--fallo", action="store_true", help="inyecta el fallo controlado (solo escenario media)")
     ap.add_argument("--fallo-en", type=int, default=30, help="s desde el inicio de la fase estable (provisional)")
     ap.add_argument("--fallo-retener", type=int, default=120, help="s con el proceso caído antes de restaurarlo (provisional)")
-    ap.add_argument("--tipo", default="definitiva", choices=["definitiva", "piloto", "calibracion", "verificacion"],
+    ap.add_argument("--reinicios-kube-vip", type=int, default=3,
+                    help="máximo de reinicios de kube-vip para juntar las dos VIP antes del fallo (E9.7 usa 10: varios fallos por clúster)")
+    ap.add_argument("--fallo-pod-en-nodo", action="store_true",
+                    help="E9.7: el pod de NGINX queda en el nodo que cae (sin fijarlo) y la imagen se descarga antes en los 3 nodos")
+    ap.add_argument("--tipo", default="definitiva", choices=["definitiva", "piloto", "calibracion", "verificacion", "complementario"],
                     help="piloto, calibración y verificación no son resultados finales; llevan prefijo en los archivos")
     ap.add_argument("--verificacion", action="store_const", const="verificacion", dest="tipo", help="alias de --tipo verificacion")
     ap.add_argument("--sesion", help="carpeta de sesión en <datos>/<tipo>/ (por defecto: fecha local y distribución)")
@@ -156,9 +185,14 @@ def main():
     if a.rtt and a.rtt_muestras < 20:
         ap.error("--rtt-muestras debe ser al menos 20")
 
-    prefijo = {"definitiva": "", "piloto": "piloto_", "calibracion": "calib_", "verificacion": "verif_"}[a.tipo]
+    if a.fallo_pod_en_nodo and not a.fallo:
+        ap.error("--fallo-pod-en-nodo requiere --fallo")
+    if a.fallo_pod_en_nodo and a.fallo_en + a.fallo_retener + 60 > a.estable:
+        ap.error("--fallo-pod-en-nodo: la fase estable debe cubrir el fallo, la retención y 60 s más")
+    prefijo = {"definitiva": "", "piloto": "piloto_", "calibracion": "calib_", "verificacion": "verif_", "complementario": "comp_"}[a.tipo]
     base = prefijo + f"{a.distribucion}_{a.escenario}{'-fallo' if a.fallo else ''}_r{a.repeticion:02d}"
-    tipo_dir = {"definitiva": "campana", "piloto": "pilotos", "calibracion": "calibracion", "verificacion": "verificacion"}[a.tipo]
+    tipo_dir = {"definitiva": "campana", "piloto": "pilotos", "calibracion": "calibracion", "verificacion": "verificacion",
+                "complementario": "complementarios"}[a.tipo]
     sesion = a.sesion or f"{time.strftime('%Y-%m-%d')}_{a.distribucion}"
     d_k6, d_meta, d_ventana = (os.path.join(RAIZ, a.datos, tipo_dir, sesion, x) for x in (
         "k6-resultados", "metadatos", "prometheus-ventanas"))
@@ -219,7 +253,8 @@ def main():
         tit_ini = titulares(a.prometheus, a.distribucion)
         params = fallo.parametros_efectivos(a.distribucion, acc, plan[2])
         macs = {ip: mac_de(ip) for ip in IPS_NODOS}
-        obs = fallo.Observador(a.distribucion, acc, plan[2], {m: nombres_nodos(a.prometheus, a.distribucion)[ip] for ip, m in macs.items()})
+        obs = fallo.Observador(a.distribucion, acc, plan[2], {m: nombres_nodos(a.prometheus, a.distribucion)[ip] for ip, m in macs.items()},
+                               pods=a.fallo_pod_en_nodo)
 
     env = dict(os.environ, DISTRIBUCION=a.distribucion, ESCENARIO=a.escenario, REPETICION=str(a.repeticion),
                RAMPA_S=str(a.rampa), ESTABLE_S=str(a.estable), DESCENSO_S=str(a.descenso),
@@ -334,12 +369,15 @@ def main():
         bloque_fallo = {
             "nodo_fallado": nodo_f, "ip": ip_f, "unidad": fallo.UNIDAD[a.distribucion], "nodo_observador": ip_s,
             "parametros": {"fallo_en_s": a.fallo_en, "retener_s": a.fallo_retener, "reinicio_automatico": "desactivado durante la retención"},
-            "pod_movido": movido, "reinicios_kube_vip": reinicios,
+            "pod_movido": None if a.fallo_pod_en_nodo else movido, "reinicios_kube_vip": reinicios,
+            "pod_en_nodo_fallado": movido if a.fallo_pod_en_nodo else None,
             "parametros_efectivos": params, "eventos": ev,
             "observador": os.path.relpath(f_obs, RAIZ),
             "analisis": fallo.analizar(obs, ev["t_antes"], ev["t_despues"], nodo_f, ksm, f_json),
         }
         bloque_fallo["analisis"]["tiempos_s"] = fallo.tiempos(bloque_fallo["analisis"], nodo_f, ev.get("t_restaura"))
+        if a.fallo_pod_en_nodo:
+            bloque_fallo["analisis"]["reprogramacion_s"] = fallo.reprogramacion(bloque_fallo["analisis"], nodo_f)
     elif plan:
         bloque_fallo = {"error": "no se inyectó el fallo", "eventos": ev}
     primer_punto = None

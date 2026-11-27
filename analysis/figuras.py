@@ -309,12 +309,15 @@ def fig_memoria(filas, ruta, rotulo):
 
 # ---------------------------------------------------------------------------------------------------------------- 5
 def fig_recuperacion(filas, ruta, rotulo, prefijo="r"):
-    """Línea de tiempo por corrida con fallo (segundos desde la inyección), por distribución y por liderazgo del controlador."""
+    """Línea de tiempo por corrida con fallo (segundos desde la inyección), por distribución y por liderazgo del controlador.
+    Si las filas traen `app_caida_desde`, `desalojo` y `pod_nuevo_ready` (E9.7, pod en el nodo caído), se dibujan también."""
     plt, halo = _mpl()
     from matplotlib.gridspec import GridSpec
     grupos = {d: [[f for f in filas if f["distribucion"] == d and bool(f["nodo_fallado_lideraba"]) == l] for l in (True, False)] for d in DIST}
     filas_d = {d: sum(len(g) for g in grupos[d]) + 2 * sum(1 for g in grupos[d] if g) for d in DIST}
-    fig = plt.figure(figsize=(ANCHO, 7.4))
+    app = any(f.get("app_caida_desde") is not None for f in filas)
+    alto = 1.4 + 0.27 * sum(filas_d.values())
+    fig = plt.figure(figsize=(ANCHO, alto))
     gs = GridSpec(2, 1, height_ratios=[filas_d[d] for d in DIST], hspace=0.14, figure=fig)
     fin_max = max(f["restauracion"] + (f["ready_tras_restauracion"] or 0) for f in filas)
     rest = statistics.median(f["restauracion"] for f in filas)
@@ -337,6 +340,13 @@ def fig_recuperacion(filas, ruta, rotulo, prefijo="r"):
                 if f.get("api_caida_desde") is not None and f.get("api_restablecida") is not None:
                     ax.barh(y, f["api_restablecida"] - f["api_caida_desde"], left=f["api_caida_desde"], height=0.22,
                             color=COL[d], alpha=0.35, lw=0, zorder=2)
+                if f.get("app_caida_desde") is not None and f.get("app_restablecida") is not None:
+                    a0 = max(f["app_caida_desde"], 0)
+                    ax.barh(y, f["app_restablecida"] - a0, left=a0, height=0.5, color=COL[d], alpha=0.13, lw=0, zorder=1.5)
+                if f.get("desalojo") is not None:
+                    ax.plot(f["desalojo"], y + 0.27, ls="", marker="X", ms=6.5, mfc=TINTA, mec="white", mew=0.7, zorder=4)
+                if f.get("pod_nuevo_ready") is not None:
+                    ax.plot(f["pod_nuevo_ready"], y - 0.27, ls="", marker="P", ms=7, mfc=COL[d], mec="white", mew=0.7, zorder=4)
                 if f.get("migracion_vip_plano_control") is not None:
                     ax.plot(f["migracion_vip_plano_control"], y + 0.27, ls="", marker="D", ms=5, mfc=COL[d], mec="white", mew=0.7, zorder=4)
                 if f.get("migracion_vip_servicio") is not None:
@@ -356,8 +366,9 @@ def fig_recuperacion(filas, ruta, rotulo, prefijo="r"):
         ax.set_ylim(y + 0.4, 0.4)
         ax.set_xlim(-3, fin_max + 8)
         _limpiar_x(ax)
-        ax.xaxis.set_major_locator(plt.MultipleLocator(20))
-        ax.xaxis.set_minor_locator(plt.MultipleLocator(10))
+        paso = 20 if fin_max <= 200 else 50
+        ax.xaxis.set_major_locator(plt.MultipleLocator(paso))
+        ax.xaxis.set_minor_locator(plt.MultipleLocator(paso / 2))
         ax.grid(axis="x", which="minor", color=GUIA, lw=0.4)
         ax.xaxis.set_major_formatter(_fmt(plt))
         ax.set_title(NOMBRE[d], loc="left", fontsize=9.5, fontweight="bold", pad=4 if k else 16, x=0.02)
@@ -375,10 +386,17 @@ def fig_recuperacion(filas, ruta, rotulo, prefijo="r"):
          plt.Line2D([], [], ls="", marker="v", ms=7, mfc=TINTA, mec="white", label="Nodo NotReady"),
          plt.Line2D([], [], color=TINTA, lw=1.4, label="Se restaura el nodo"),
          plt.Line2D([], [], ls="-", lw=0.8, color=TINTA, marker="s", ms=6, mfc="white", mec=TINTA, mew=1.3, label="Nodo Ready")]
+    nota = "Color por distribución. En cada fila: VIP del plano de control arriba, API y estado del nodo al centro, VIP del servicio abajo."
+    if app:
+        h += [plt.Line2D([], [], ls="", marker="X", ms=6.5, mfc=TINTA, mec="white", label="Pod desalojado del nodo caído"),
+              plt.Rectangle((0, 0), 1, 1, fc=gris, alpha=0.25, label="Aplicación no disponible"),
+              plt.Line2D([], [], ls="", marker="P", ms=7, mfc=gris, mec="white", label="Pod nuevo Ready en otro nodo")]
+        nota = ("Color por distribución. En cada fila: VIP del plano de control y desalojo arriba; API, aplicación y nodo al centro;\n"
+                "VIP del servicio y pod nuevo abajo.")
     fig.legend(handles=h, ncol=3, loc="upper left", bbox_to_anchor=(0.0, 1.0), columnspacing=1.4, handletextpad=0.4)
-    fig.text(0.0, 0.0, "Color por distribución. En cada fila: VIP del plano de control arriba, API y estado del nodo al centro, VIP del servicio abajo.",
-             fontsize=7, color=TINTA2, va="bottom")
-    fig.subplots_adjust(left=0.07, right=0.985, bottom=0.08, top=0.89)
+    fig.text(0.0, 0.0, nota, fontsize=7, color=TINTA2, va="bottom")
+    filas_ley = math.ceil(len(h) / 3)
+    fig.subplots_adjust(left=0.07, right=0.985, bottom=(0.72 if app else 0.6) / alto, top=1 - (0.38 + 0.2 * filas_ley) / alto)
     _guardar(plt, fig, ruta, rotulo)
 
 
@@ -464,7 +482,11 @@ def autotest():
     rec = [{"distribucion": d, "repeticion": r, "nodo_fallado_lideraba": r % 2 == 0, "api_caida_desde": 1.0, "api_restablecida": 19.0,
             "migracion_vip_plano_control": 18.0, "migracion_vip_servicio": 17.0, "notready": 50.0 + 60 * (r % 2 == 0), "restauracion": 121.0,
             "ready_tras_restauracion": 8.0} for d in DIST for r in (1, 2, 3)]
+    rec_app = [dict(f, app_caida_desde=48.0, app_restablecida=351.0, desalojo=347.0, pod_nuevo_ready=349.0, restauracion=541.0)
+               for f in rec]
     with tempfile.TemporaryDirectory() as t:
+        fig_recuperacion(rec_app, os.path.join(t, "rec_app.pdf"), "Preliminar")
+        assert os.path.getsize(os.path.join(t, "rec_app.pdf")) > 1000
         celdas = [{"bloque": b, "distribucion": d, "escenario": e, "potencia_W": 5 + b * 0.1 + (d == "microk8s") * 0.2}
                   for b in range(1, 9) for d in DIST for e in ("idle", "media", "alta")]
         for f, args in ((fig_energia_latencia, (filas,)), (fig_recursos, (filas,)), (fig_memoria, (filas,)), (fig_espectro, (filas, cache)),

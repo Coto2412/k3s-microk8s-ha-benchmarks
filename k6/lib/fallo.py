@@ -63,6 +63,39 @@ def mover_pod(dist, acc, ip_sobreviviente, nodo):
                                        f"&& {k} rollout status deployment/nginx-referencia --timeout=120s", 150)
 
 
+def ubicar_pod(dist, acc, ip, nodo, otros):
+    """Deja el pod de referencia en `nodo` sin fijarlo ahí (E9.7): quita un nodeSelector previo, acordona los otros nodos,
+    borra el pod (el ReplicaSet lo recrea en `nodo`) y los desacordona siempre. Así el pod puede reprogramarse al caer `nodo`.
+    Se borra el pod y no se usa `rollout restart`: la anotación cambiaría la plantilla y K3s, al reaplicar su manifiesto
+    cuando el nodo vuelve, lanzaría un despliegue nuevo en medio de la corrida."""
+    k = KUBECTL[dist]
+    o = " ".join(otros)
+    return ssh(acc, ip, "ok=1; "
+                        f"{k} patch deployment nginx-referencia --type=json "
+                        "-p '[{\"op\":\"remove\",\"path\":\"/spec/template/spec/nodeSelector\"}]' >/dev/null 2>&1; "
+                        f"{k} cordon {o} && {k} delete pod -l app=nginx-referencia --wait=true --timeout=90s "
+                        # reintentos: el wait falla al instante si el ReplicaSet aún no crea el pod nuevo
+                        f"&& for i in 1 2 3 4 5 6; do {k} wait --for=condition=Ready pod -l app=nginx-referencia --timeout=20s "
+                        f"&& {{ ok=0; break; }}; sleep 2; done; {k} uncordon {o}; exit $ok", 300)
+
+
+def desligar_manifiesto(dist, acc, ips):
+    """E9.7, solo K3s: un .skip evita que K3s reaplique el manifiesto de la aplicación (con su nodeSelector) al volver el
+    nodo; en MicroK8s el manifiesto se aplicó una vez con kubectl. {ip: rc}."""
+    if dist != "k3s":
+        return {}
+    m = "/var/lib/rancher/k3s/server/manifests/nginx-deployment.yaml.skip"
+    return {ip: ssh(acc, ip, f"sudo touch {m}")[0] for ip in ips}
+
+
+def predescargar(dist, acc, ips, imagen):
+    """Descarga la imagen de la aplicación en cada nodo (E9.7): la reprogramación no incluye bajarla por la red.
+    {ip: (rc, salida)}; sin efecto si ya está."""
+    nombre = imagen if "/" in imagen.split("@")[0] else "docker.io/library/" + imagen
+    cmd = {"k3s": f"sudo k3s crictl pull {imagen}", "microk8s": f"sudo microk8s ctr --namespace k8s.io images pull {nombre}"}[dist]
+    return {ip: ssh(acc, ip, f"{cmd} >/dev/null && echo ok", 600) for ip in ips}
+
+
 def reiniciar_kube_vip(dist, acc, ip):
     """Fuerza una nueva elección de líder de las dos VIP (cada una tiene su propio lease)."""
     k = KUBECTL[dist]
@@ -133,8 +166,8 @@ class Observador:
     """Muestrea desde el host cada ~1 s la app (.150), la API (.100) y la MAC de cada VIP, y cada ~2 s
     el estado de los nodos y los leases de kube-vip y del controller-manager/scheduler vistos desde un nodo que no se falla."""
 
-    def __init__(self, dist, acc, ip_sobreviviente, nombre_de_mac):
-        self.dist, self.acc, self.ip, self.nombre = dist, acc, ip_sobreviviente, nombre_de_mac
+    def __init__(self, dist, acc, ip_sobreviviente, nombre_de_mac, pods=False):
+        self.dist, self.acc, self.ip, self.nombre, self.pods = dist, acc, ip_sobreviviente, nombre_de_mac, pods
         self.muestras, self.estado = [], []
         self._fin = threading.Event()
         self._hilos = [threading.Thread(target=self._muestrear, daemon=True),
@@ -165,15 +198,24 @@ class Observador:
         nodos = "{range .items[*]}{.metadata.name}={.status.conditions[?(@.type==\"Ready\")].status} {end}"
         leases = "{range .items[*]}{.metadata.name}={.spec.holderIdentity} {end}"
         cmd = f"{k} get nodes -o jsonpath='{nodos}'; echo; {k} -n kube-system get lease -o jsonpath='{leases}'"
+        nl = 2
+        if self.pods:  # E9.7: pods de la aplicación como nombre=nodo=Ready=borrándose
+            pods = ("{range .items[*]}{.metadata.name}={.spec.nodeName}={.status.conditions[?(@.type==\"Ready\")].status}="
+                    "{.metadata.deletionTimestamp} {end}")
+            cmd += f"; echo; {k} get pod -l app=nginx-referencia -o jsonpath='{pods}'"
+            nl = 3
         while not self._fin.is_set():
             t = time.time()
             rc, out = ssh(self.acc, self.ip, cmd, 10)
-            lineas = out.split("\n") if rc == 0 else ["", ""]
-            if len(lineas) == 2:
-                self.estado.append({"t": round(t, 3),
-                                    "nodos": dict(p.split("=") for p in lineas[0].split() if "=" in p),
-                                    "leases": {n: h for n, h in (p.split("=", 1) for p in lineas[1].split() if "=" in p)
-                                               if n.startswith("plndr-") or n in ("kube-controller-manager", "kube-scheduler")}})
+            lineas = out.split("\n") if rc == 0 else [""] * nl
+            if len(lineas) == nl:
+                e = {"t": round(t, 3),
+                     "nodos": dict(p.split("=") for p in lineas[0].split() if "=" in p),
+                     "leases": {n: h for n, h in (p.split("=", 1) for p in lineas[1].split() if "=" in p)
+                                if n.startswith("plndr-") or n in ("kube-controller-manager", "kube-scheduler")}}
+                if self.pods:
+                    e["pods"] = _pods(lineas[2])
+                self.estado.append(e)
             self._fin.wait(max(0, t + 2 - time.time()))
 
     def nodo_listo(self, nodo):
@@ -194,6 +236,37 @@ def _caidas(serie):
 
 def _rel(x, t0):
     return None if x is None else round(x - t0, 1)
+
+
+def _pods(linea):
+    """{nombre: {nodo, ready, borrando}} desde «nombre=nodo=True=<deletionTimestamp>» (campos vacíos si faltan)."""
+    out = {}
+    for p in linea.split():
+        c = (p.split("=") + [""] * 4)[:4]
+        out[c[0]] = {"nodo": c[1] or None, "ready": c[2] == "True", "borrando": bool(c[3])}
+    return out
+
+
+def reprogramacion(an, nodo):
+    """E9.7, pod en el nodo fallado: desalojo, pod nuevo (creado y Ready, en qué nodo) y caída de la aplicación,
+    en s desde el fallo. Resolución de 2 s (kubectl) y 1 s (aplicación)."""
+    lin = an.get("pods") or []
+    previos = [x for x in lin if x["t_s"] <= 0]
+    antes = previos[-1]["pods"] if previos else {}
+    despues = [x for x in lin if x["t_s"] > 0]
+
+    def primero(cond):
+        return next(((x["t_s"], n, p) for x in despues for n, p in x["pods"].items() if cond(n, p)), (None, None, None))
+    nuevo = lambda n, p: n not in antes
+    t_des = primero(lambda n, p: n in antes and p["nodo"] == nodo and p["borrando"])[0]
+    t_cre, _, p_cre = primero(nuevo)
+    t_rdy, _, p_rdy = primero(lambda n, p: nuevo(n, p) and p["ready"])
+    app = next((c for c in an.get("app_vip") or [] if c["hasta_s"] is None or c["hasta_s"] > 0), None)
+    return {"pod_en_nodo_fallado": bool(antes) and all(p["nodo"] == nodo for p in antes.values()),
+            "desalojo": t_des, "pod_nuevo_creado": t_cre, "pod_nuevo_ready": t_rdy,
+            "nodo_pod_nuevo": (p_rdy or p_cre or {}).get("nodo"),
+            "app_caida_desde": app["desde_s"] if app else None, "app_restablecida": app["hasta_s"] if app else None,
+            "app_caida": None if not app or app["hasta_s"] is None else round(app["hasta_s"] - max(app["desde_s"], 0), 1)}
 
 
 def k6_fallidas(ruta, t_fallo):
@@ -252,6 +325,9 @@ def analizar(obs, t_antes, t_despues, nodo, ksm, ruta_k6):
         "leases": [{"t_s": _rel(e["t"], t0), **e["leases"]} for i, e in enumerate(obs.estado)
                    if i == 0 or e["leases"] != obs.estado[i - 1]["leases"]],
         "k6": k6_fallidas(ruta_k6, t0) if ruta_k6 and os.path.exists(ruta_k6) else None,
+        **({"pods": [{"t_s": _rel(e["t"], t0), "pods": e["pods"]} for i, e in enumerate(ventana)
+                     if i == 0 or e["pods"] != ventana[i - 1]["pods"]]}
+           if (ventana := [e for e in obs.estado if e["t"] >= t0 - 30 and "pods" in e]) else {}),
     }
 
 
@@ -282,6 +358,17 @@ def autotest():
     assert t["lider_controller_manager_previo"] == "n1" and t["nodo_fallado_lideraba"] is True
     assert t["migracion_vip_plano_control"] == 18.0 and t["migracion_vip_servicio"] is None
     assert t["restauracion"] == 120.0 and t["ready_tras_restauracion"] == 15.0 and t["api_restablecida"] == 19.0
+    pods = lambda **kw: {n: dict(zip(("nodo", "ready", "borrando"), v)) for n, v in kw.items()}
+    an = {"pods": [{"t_s": -30.0, "pods": pods(a=("n1", True, False))}, {"t_s": 80.0, "pods": pods(a=("n1", False, False))},
+                   {"t_s": 380.0, "pods": pods(a=("n1", False, True), b=(None, False, False))},
+                   {"t_s": 382.0, "pods": pods(a=("n1", False, True), b=("n2", False, False))},
+                   {"t_s": 390.0, "pods": pods(a=("n1", False, True), b=("n2", True, False))}],
+          "app_vip": [{"desde_s": -20.0, "hasta_s": -19.0}, {"desde_s": 0.4, "hasta_s": 391.0}]}
+    r = reprogramacion(an, "n1")
+    assert r == {"pod_en_nodo_fallado": True, "desalojo": 380.0, "pod_nuevo_creado": 380.0, "pod_nuevo_ready": 390.0,
+                 "nodo_pod_nuevo": "n2", "app_caida_desde": 0.4, "app_restablecida": 391.0, "app_caida": 390.6}, r
+    assert _pods("a=n1=True= b===") == {"a": {"nodo": "n1", "ready": True, "borrando": False},
+                                        "b": {"nodo": None, "ready": False, "borrando": False}}
     print("autotest ok")
 
 

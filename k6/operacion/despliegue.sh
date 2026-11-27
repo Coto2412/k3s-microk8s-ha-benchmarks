@@ -14,7 +14,7 @@ modo=false; [ -e /run/tesis-medicion.estado ] && modo=true
 fases=""
 fase() {
   local t0 t1 r=0; t0=$(date +%s.%N); "$@" || r=$?; t1=$(date +%s.%N)
-  fases="${fases}\"$1\":{\"inicio\":${t0},\"fin\":${t1},\"duracion_s\":$(echo "$t1 - $t0" | bc)},"
+  fases="${fases}\"$1\":{\"inicio\":${t0},\"fin\":${t1},\"duracion_s\":$(echo "$t1 - $t0" | bc | sed "s/^\./0./")},"
   return $r
 }
 log="${DESPLIEGUE_LOG:-/tmp}/despliegue_${dist}_${accion}_c${ciclo}.log"
@@ -32,6 +32,6 @@ esac
 t_fin=$(date +%s.%N)
 mkdir -p "$(dirname "$registro")"
 printf '{"distribucion":"%s","accion":"%s","ciclo":%s,"rc":%s,"modo_medicion":%s,"sin_carga":true,"inicio":%s,"fin":%s,"duracion_total_s":%s,"fases":{%s}}\n' \
-  "$dist" "$accion" "$ciclo" "$rc" "$modo" "$t_ini" "$t_fin" "$(echo "$t_fin - $t_ini" | bc)" "${fases%,}" >> "$registro"
+  "$dist" "$accion" "$ciclo" "$rc" "$modo" "$t_ini" "$t_fin" "$(echo "$t_fin - $t_ini" | bc | sed "s/^\./0./")" "${fases%,}" >> "$registro"
 tail -1 "$registro"
 exit "$rc"
