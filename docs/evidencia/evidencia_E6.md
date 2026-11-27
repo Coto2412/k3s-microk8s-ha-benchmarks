@@ -1,6 +1,6 @@
 # Evidencia E6 (Etapa 4): desfase de ≈ 1 W, análisis retrospectivo y diagnóstico
 
-Estado al 16-nov-2026. La capa 1 (retrospectiva) está hecha. La capa 3 (diagnóstico dirigido) se documenta aquí cuando esté lista. Todo lo de este archivo es **exploratorio**: orienta el diagnóstico del 19-nov y no concluye la causa.
+Estado al 27-nov-2026: capa 1 (retrospectiva, 16-nov) y diagnósticos dirigidos del 18, 19 y 27-nov hechos. Todo lo de este archivo es **exploratorio**: el mecanismo del salto no se identificó, pero quedó localizado en la CPU fuera de los núcleos (§2.10).
 
 ## 1. Capa 1 · Análisis retrospectivo (`analysis/desfase_retro.py`)
 
@@ -196,8 +196,6 @@ sudo /usr/local/sbin/tesis-modo-medicion salir
 - Si un paso termina con `ABORTADA`, anotar el motivo y seguir con el siguiente. Si quedó un factor sin restaurar (`ERROR al restaurar`), no seguir y avisar.
 - Al iniciar, `entrar` debe mostrar la detención de los contenedores de incus (`ssh-client` y `ssh-server`). Al final, `salir` los vuelve a iniciar: comprobarlo con `incus list`.
 
-**Qué devolver:** la carpeta `data/diagnostico/<fecha>/` completa (JSON por fase, registro de despliegue y `registros/`) y la salida en pantalla de los pasos que hayan fallado. El veredicto lo calculo el viernes con `analysis.diagnostico`.
-
 ### 2.6 Resultado del diagnóstico (18-nov, adelantado un día)
 
 Corrió completo en K3s, en modo medición: serie, los cuatro ABAB, ciclos, reconstrucción (ciclos 301 y 302) y reinicio (ciclo 310). La confirmación no corrió, porque no hubo candidato. Datos en `data/diagnostico/2026-11-18/`; salida del análisis en `analysis/salidas/2026-11-18_diagnostico/`.
@@ -296,8 +294,6 @@ sudo /usr/local/sbin/tesis-modo-medicion salir
 - **Total:** ≈ 3 h 10 min.
 - Si un paso termina con `ERROR al restaurar`, no sigas y avísame: `power_dpm_force_performance_level` quedaría en `high`.
 - La confirmación construye con el ciclo 300 + n. Los pasos 3 y 4 repiten ciclos de registro dentro de la misma carpeta, pero la fase y la hora quedan en cada fila.
-
-**Qué devolver:** las dos últimas líneas del análisis. La carpeta la leo directamente.
 
 ### 2.8 Resultado de la prueba de fclk (19-nov)
 

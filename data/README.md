@@ -8,12 +8,17 @@ Resultados del laboratorio, versionados como respaldo. El JSON crudo de k6 no se
 data/
 ├── calibracion/<fecha>_<distribución>/     calib_<distribución>_<fecha>.json (una por calibración)
 ├── pilotos/<fecha>_<distribución>/         una carpeta por secuencia de pilotos
-├── campana/plan_campana_v1.json            plan de la campaña (borrador sin fijar; lo genera k6/medicion/plan_campana.py)
+├── campana/plan_campana_v1.json            plan de la campaña, fijado con la etiqueta plan-campana-v1 (lo genera k6/medicion/plan_campana.py)
 ├── campana/bNN_<distribución>/             un tramo de la campaña (k6/medicion/campana.py): las carpetas de una sesión,
 │                                           más tramo.json (mediciones del tramo) y registros/ (logs del orquestador y del despliegue);
 │                                           bNNr_ en el día de reserva; <sesión>_interrumpido_<hora> si se reanudó
 ├── campana/diario/                         jornada_<n>.jsonl y .log (un paso por línea) y estado_actual.json
 ├── campana/despliegue_<distribución>.jsonl registro de despliegue de la campaña (ciclo = 100 + bloque; 200 + bloque en la reserva)
+├── campana_descartada/<fecha>_intento<n>/   lanzamientos de la campaña descartados y apartados (desviaciones.md, entrada 1)
+├── complementarios/<fecha>_<distribución>_fallo-pod[b]/  fallo con el pod de NGINX en el nodo caído (E9.7); se analizan las
+│                                           sesiones fallo-podb; la r01 suelta de 2026-11-26_k3s_fallo-pod queda fuera (evidencia_E9.md §4b);
+│                                           despliegue_<distribución>.jsonl con su registro de despliegue
+├── complementarios_descartados/<sesión>/   mediciones complementarias descartadas, con el motivo en evidencia_E9.md §4b
 ├── pilotos/bNN_<distribución>/             bloque 0 de ensayo (--tipo piloto), mismo formato
 ├── verificacion/<fecha>_<distribución>/    verificaciones del orquestador, fallos controlados y pilotos de T-17.4
 │     las sesiones `<fecha>_<distribución>_T-22` añaden `validacion/` (salida de k6/operacion/validacion.py)
@@ -23,8 +28,10 @@ data/
 ├── reposo/                                 potencia del host sin VMs (reposo_host_s<NN>.json)
 ├── despliegue/                             tiempos de construcción y destrucción (despliegue_<distribución>.jsonl)
 ├── humo/                                   pruebas de humo de k6 (k6/medicion/correr.sh)
-├── diagnostico/<fecha>/                    salidas de k6/diagnostico/diagnostico_desfase.py (T-24.4); despliegue_k3s.jsonl con ciclo 300 + n
-├── calibracion/despliegue_<distribución>.jsonl registro de despliegue de la capacidad máxima (T-24.5, ciclo 400)
+├── diagnostico/<fecha>/                    salidas de k6/diagnostico/diagnostico_desfase.py (T-24.4); despliegue_k3s.jsonl con ciclo 300 + n;
+│                                           desde el 27-nov, huella_inicial.json (k6/diagnostico/huella.py) y abab_<factor>_*.json
+├── calibracion/despliegue_<distribución>.jsonl registro de despliegue de la capacidad máxima (T-24.5, ciclo 600);
+│                                           capacidad_<distribución>_<fecha>.json en calibracion/2026-11-27_<distribución>/
 ├── prometheus-snapshots/                   snapshots de la TSDB copiados con --copiar-snapshot
 └── k6-crudo/<tipo>/<sesión>/               JSON crudo de k6, ignorado por git
 ```

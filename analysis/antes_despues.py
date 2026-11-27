@@ -26,12 +26,16 @@ KUBE_VIP = [("original", f"{SAL}/2026-10-20_recuperacion_inicial/recuperacion.cs
             ("nuevo (apiserver local)", f"{SAL}/2026-10-20_recuperacion_inicial/recuperacion.csv", lambda f: not f["sesion"].endswith("2026-10-19_k3s")),
             ("nuevo (apiserver local)", f"{SAL}/2026-10-27_recuperacion_definitiva/recuperacion.csv", lambda f: True),
             ("nuevo (apiserver local)", f"{SAL}/2026-11-02_recuperacion/recuperacion.csv", lambda f: True)]
-SIN_DATOS = [("diseño estadístico", "muestras independientes frente a diferencias por bloque",
-              "simulación sin salida versionada (analysis/potencia.py la regenera)", "evidencia_T-21.md 4.3")]
+# diseño: diferencia MicroK8s − K3s medida en sesiones separadas (Etapa 3) frente a dentro de cada bloque (campaña)
+SESIONES_SEPARADAS = ["2026-10-28", "2026-11-02"]
+CELDAS_CAMPANA = f"{SAL}/2026-11-22_campana/celdas.csv"
+FALLO_POD = f"{SAL}/2026-11-26_fallo_pod/fallo_pod_resumen.csv"
+SIN_DATOS = [("fallo del nodo que aloja el pod de NGINX", "Etapa 3: el pod se movía fuera del nodo que cae",
+              "caso no medido en la Etapa 3", "evidencia_retroalimentacion3.md 5.4")]
 
 
 def _r(x, n=3):
-    return None if x is None else round(x, n)
+    return None if x is None else round(x, n) + 0.0  # sin -0.0
 
 
 def potencia(sesion):
@@ -75,12 +79,36 @@ def filas():
                     "tasa_rps": d[0]["tasa"], "n": len(d), "fuente": ruta, "evidencia": "evidencia_T-19.md 2.3"}
             out.append(base | {"metrica": "corridas en que migró la VIP del plano de control", "valor": f"{len(mig)}/{len(d)}"})
             out.append(base | {"metrica": "restablecimiento de la API, mediana (s)", "valor": _r(statistics.median(api), 1) if api else None})
+    for fecha in SESIONES_SEPARADAS:
+        p = {d: potencia(f"data/pilotos/{fecha}_{d}") for d in ("k3s", "microk8s")}
+        for e in ESCENARIOS:
+            if all(e in p[d] for d in p):
+                out.append({"mejora": "diseño estadístico", "condicion": f"sesiones separadas ({fecha})", "escenario": e,
+                            "tasa_rps": p["k3s"][e][0], "n": p["k3s"][e][1], "metrica": "diferencia MicroK8s − K3s (W)",
+                            "valor": _r(p["microk8s"][e][2] - p["k3s"][e][2]), "fuente": f"data/pilotos/{fecha}_<dist>",
+                            "evidencia": "evidencia_retroalimentacion3.md 9.5"})
+    celdas = list(csv.DictReader(open(os.path.join(RAIZ, CELDAS_CAMPANA))))
+    for e in ESCENARIOS:
+        w = {(c["bloque"], c["distribucion"]): float(c["potencia_W"]) for c in celdas if c["escenario"] == e}
+        dif = [w[b, "microk8s"] - w[b, "k3s"] for b in sorted({b for b, _ in w}) if (b, "k3s") in w and (b, "microk8s") in w]
+        out.append({"mejora": "diseño estadístico", "condicion": "bloques pareados (campaña)", "escenario": e, "n": len(dif),
+                    "metrica": "diferencia MicroK8s − K3s (W), media por bloque", "valor": _r(statistics.mean(dif)),
+                    "sd": _r(statistics.stdev(dif)), "fuente": CELDAS_CAMPANA, "evidencia": "resultados_campana.md 1"})
     for mejora, cond, motivo, ev in SIN_DATOS:
         out.append({"mejora": mejora, "condicion": cond, "valor": "sin datos versionados", "fuente": motivo, "evidencia": ev})
+    for f in csv.DictReader(open(os.path.join(RAIZ, FALLO_POD))):
+        if f["metrica"] == "app_caida":
+            for d in ("k3s", "microk8s"):
+                out.append({"mejora": "fallo del nodo que aloja el pod de NGINX", "condicion": "E9.7: el pod queda en el nodo que cae",
+                            "distribucion": d, "escenario": "media", "tasa_rps": 450, "n": int(f[f"n_{d}"]),
+                            "metrica": "caída de la aplicación, mediana (s)", "valor": _r(float(f[f"mediana_{d}"]), 1),
+                            "fuente": FALLO_POD, "evidencia": "evidencia_E9.md 4b"})
     dec = sorted(glob.glob(os.path.join(RAIZ, SAL, "*diagnostico*", "decision.json")))
     if dec:
         d = json.load(open(dec[-1]))
-        out.append({"mejora": "factor del diagnóstico del desfase", "condicion": d.get("decision"), "valor": json.dumps(d, ensure_ascii=False),
+        loc = [f"{x['bloque']} {x['dif_cpu_W']:+.2f} W" for x in d.get("localizacion") or []]
+        out.append({"mejora": "factor del diagnóstico del desfase", "condicion": d.get("texto"),
+                    "valor": "salto localizado en: " + ", ".join(loc) if loc else d.get("factor"),
                     "fuente": os.path.relpath(dec[-1], RAIZ), "evidencia": "evidencia_E6.md"})
     else:
         out.append({"mejora": "factor del diagnóstico del desfase", "valor": "sin datos versionados", "fuente": "pendiente del 19-nov",
@@ -93,7 +121,12 @@ def autotest():
     boost = {x["condicion"]: x["valor"] for x in f if x["mejora"] == "boost de CPU" and x.get("escenario") == "alta"}
     assert boost["activo"] > boost["apagado"], boost
     assert any(x["mejora"] == "kube-vip" and x["condicion"] == "original" and x["valor"] == "0/1" for x in f)
-    assert all(x["valor"] == "sin datos versionados" for x in f if x["mejora"] == "diseño estadístico")
+    dis = [x for x in f if x["mejora"] == "diseño estadístico"]
+    # la diferencia entre sesiones separadas varía más que la sd entre bloques pareados
+    sep = [x["valor"] for x in dis if x["condicion"].startswith("sesiones")]
+    par = [x for x in dis if x["condicion"].startswith("bloques")]
+    assert len(par) == 3 and max(sep) - min(sep) > 10 * max(x["sd"] for x in par), (sep, par)
+    assert all(x["valor"] > 250 for x in f if x.get("metrica") == "caída de la aplicación, mediana (s)")
     print("autotest ok")
 
 

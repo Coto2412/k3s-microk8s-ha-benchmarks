@@ -102,7 +102,7 @@ En las 16, la secuencia de eventos y las demás fuentes cumplen. Los umbrales no
 ## 6. Complementarios
 
 - **Complejidad** (`2026-11-22_complejidad/`): sin cambios respecto de `evidencia_E9.md` §2.
-- **Antes y después** (`2026-11-22_antes_despues/`): la fila del factor del diagnóstico ahora lee `decision.json` («ningún factor cumple la regla»).
+- **Antes y después** (`2026-11-27_antes_despues/`): suma el diseño estadístico con datos (la diferencia entre distribuciones iba de −1,9 a +0,06 W según la sesión; en bloques pareados, +0,06 a +0,09 W con sd ≤ 0,037 W), el pod en el nodo caído y la localización del desfase (`evidencia_E9.md` §3).
 - **Fallo con el pod en el nodo caído** (E9.7, 26-nov): la aplicación cae ≈ 303 s en ambas distribuciones (`evidencia_E9.md` §4b).
 - **Capacidad máxima** (E9.4, 27-nov): K3s sostiene 1100 rps en las 3 pasadas y MicroK8s 1000 rps (1100 en una). El límite es la CPU de la VM, no el generador ni la cuota del pod (`evidencia_E9.md` §4).
 
@@ -110,6 +110,7 @@ En las 16, la secuencia de eventos y las demás fuentes cumplen. Los umbrales no
 
 - `figura_potencia_bloques.pdf`: potencia de cada celda por bloque, con una línea por distribución, y, abajo, la diferencia MicroK8s − K3s de cada bloque y su media. Las líneas punteadas separan las jornadas.
 - `figura_espectro_latencia.pdf`: por percentil, la mediana de las 16 corridas de cada distribución y la banda del mínimo al máximo.
+- `figura_energia_latencia.pdf` (27-nov): potencia frente a la p95 de cada corrida normal de media y alta, con una flecha de media a alta por distribución y la potencia en idle como referencia. A 900 rps, MicroK8s queda ≈ 0,08 W más arriba y con una p95 ≈ 8 veces mayor (50,1 frente a 6,38 ms).
 - `figura_recuperacion.pdf`: una fila por corrida con fallo, con carriles fijos (VIP del plano de control, API y estado del nodo, VIP del servicio).
 
 Todas están en `analysis/salidas/2026-11-22_campana/`.

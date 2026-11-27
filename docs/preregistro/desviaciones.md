@@ -38,3 +38,5 @@ No es una desviación: solo cambia la presentación. Se modificaron `analysis/fi
 - **Recuperación:** carriles fijos por evento.
 
 Los CSV de la salida son idénticos byte a byte a los de la primera ejecución (verificado con `md5sum`).
+
+**Agregado el 27-nov.** `todo.py` genera además `figura_energia_latencia.pdf` (potencia frente a la p95 por corrida), la misma figura de la Etapa 3 con los datos de la campaña. Se agregó en respuesta a la retroalimentación de la Etapa 3. Los CSV y JSON de la salida siguen idénticos (verificado con `cmp` desde un directorio nuevo con la caché de latencia).

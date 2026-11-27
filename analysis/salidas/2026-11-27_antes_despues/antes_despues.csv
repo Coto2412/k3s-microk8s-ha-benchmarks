@@ -1,0 +1,48 @@
+mejora,condicion,distribucion,escenario,tasa_rps,n,metrica,valor,sd,fuente,evidencia
+boost de CPU,activo,k3s,idle,,3,potencia del paquete (W),7.654,0.027,data/exploratorio/2026-10-25_k3s_boost-activo,evidencia_T-20.md 6.3
+boost de CPU,activo,k3s,media,1600.0,3,potencia del paquete (W),14.961,0.0,data/exploratorio/2026-10-25_k3s_boost-activo,evidencia_T-20.md 6.3
+boost de CPU,activo,k3s,alta,2900.0,3,potencia del paquete (W),14.961,0.0,data/exploratorio/2026-10-25_k3s_boost-activo,evidencia_T-20.md 6.3
+boost de CPU,apagado,k3s,idle,,3,potencia del paquete (W),5.781,0.037,data/exploratorio/2026-10-26_k3s,evidencia_T-20.md 7.4
+boost de CPU,apagado,k3s,media,900.0,3,potencia del paquete (W),5.873,1.095,data/exploratorio/2026-10-26_k3s,evidencia_T-20.md 7.4
+boost de CPU,apagado,k3s,alta,1600.0,3,potencia del paquete (W),7.764,0.011,data/exploratorio/2026-10-26_k3s,evidencia_T-20.md 7.4
+aplicación de referencia,"NGINX estático, límite 500m",k3s,idle,,3,potencia del paquete (W),4.894,0.031,data/pilotos/2026-10-27_k3s,evidencia_T-20.md 7.1
+aplicación de referencia,"NGINX estático, límite 500m",k3s,media,900.0,3,potencia del paquete (W),6.212,0.01,data/pilotos/2026-10-27_k3s,evidencia_T-20.md 7.1
+aplicación de referencia,"NGINX estático, límite 500m",k3s,alta,1600.0,3,potencia del paquete (W),6.792,0.009,data/pilotos/2026-10-27_k3s,evidencia_T-20.md 7.1
+aplicación de referencia,"NGINX estático, límite 500m",microk8s,idle,,3,potencia del paquete (W),5.867,0.007,data/pilotos/2026-10-27_microk8s,evidencia_T-20.md 7.1
+aplicación de referencia,"NGINX estático, límite 500m",microk8s,media,900.0,3,potencia del paquete (W),7.206,0.006,data/pilotos/2026-10-27_microk8s,evidencia_T-20.md 7.1
+aplicación de referencia,"NGINX estático, límite 500m",microk8s,alta,1600.0,3,potencia del paquete (W),7.775,0.017,data/pilotos/2026-10-27_microk8s,evidencia_T-20.md 7.1
+aplicación de referencia,"SHA-256 x300, límite 2000m",k3s,idle,,3,potencia del paquete (W),4.158,0.034,data/pilotos/2026-10-28_k3s,evidencia_T-20.md 7.6
+aplicación de referencia,"SHA-256 x300, límite 2000m",k3s,media,450.0,3,potencia del paquete (W),4.955,0.036,data/pilotos/2026-10-28_k3s,evidencia_T-20.md 7.6
+aplicación de referencia,"SHA-256 x300, límite 2000m",k3s,alta,900.0,3,potencia del paquete (W),5.553,0.025,data/pilotos/2026-10-28_k3s,evidencia_T-20.md 7.6
+aplicación de referencia,"SHA-256 x300, límite 2000m",microk8s,idle,,3,potencia del paquete (W),4.157,0.003,data/pilotos/2026-10-28_microk8s,evidencia_T-20.md 7.6
+aplicación de referencia,"SHA-256 x300, límite 2000m",microk8s,media,450.0,3,potencia del paquete (W),4.964,0.001,data/pilotos/2026-10-28_microk8s,evidencia_T-20.md 7.6
+aplicación de referencia,"SHA-256 x300, límite 2000m",microk8s,alta,900.0,3,potencia del paquete (W),5.608,0.008,data/pilotos/2026-10-28_microk8s,evidencia_T-20.md 7.6
+"boost de CPU (reposo del host, sin VMs)",activo,,,,9,potencia del paquete (W),2.514,0.054,data/reposo/reposo_host_boost-activo_s0*.json,evidencia_T-20.md 2.3
+"boost de CPU (reposo del host, sin VMs)",apagado,,,,9,potencia del paquete (W),2.605,0.072,data/reposo/reposo_host_s0*.json,evidencia_T-20.md 2.3
+kube-vip,original,k3s,media,100.0,1,corridas en que migró la VIP del plano de control,0/1,,analysis/salidas/2026-10-20_recuperacion_inicial/recuperacion.csv,evidencia_T-19.md 2.3
+kube-vip,original,k3s,media,100.0,1,"restablecimiento de la API, mediana (s)",93.7,,analysis/salidas/2026-10-20_recuperacion_inicial/recuperacion.csv,evidencia_T-19.md 2.3
+kube-vip,nuevo (apiserver local),k3s,media,100.0,2,corridas en que migró la VIP del plano de control,2/2,,analysis/salidas/2026-10-20_recuperacion_inicial/recuperacion.csv,evidencia_T-19.md 2.3
+kube-vip,nuevo (apiserver local),k3s,media,100.0,2,"restablecimiento de la API, mediana (s)",21.7,,analysis/salidas/2026-10-20_recuperacion_inicial/recuperacion.csv,evidencia_T-19.md 2.3
+kube-vip,nuevo (apiserver local),microk8s,media,100.0,2,corridas en que migró la VIP del plano de control,2/2,,analysis/salidas/2026-10-20_recuperacion_inicial/recuperacion.csv,evidencia_T-19.md 2.3
+kube-vip,nuevo (apiserver local),microk8s,media,100.0,2,"restablecimiento de la API, mediana (s)",21.7,,analysis/salidas/2026-10-20_recuperacion_inicial/recuperacion.csv,evidencia_T-19.md 2.3
+kube-vip,nuevo (apiserver local),k3s,media,450.0,1,corridas en que migró la VIP del plano de control,1/1,,analysis/salidas/2026-10-27_recuperacion_definitiva/recuperacion.csv,evidencia_T-19.md 2.3
+kube-vip,nuevo (apiserver local),k3s,media,450.0,1,"restablecimiento de la API, mediana (s)",19.2,,analysis/salidas/2026-10-27_recuperacion_definitiva/recuperacion.csv,evidencia_T-19.md 2.3
+kube-vip,nuevo (apiserver local),microk8s,media,450.0,1,corridas en que migró la VIP del plano de control,1/1,,analysis/salidas/2026-10-27_recuperacion_definitiva/recuperacion.csv,evidencia_T-19.md 2.3
+kube-vip,nuevo (apiserver local),microk8s,media,450.0,1,"restablecimiento de la API, mediana (s)",19.3,,analysis/salidas/2026-10-27_recuperacion_definitiva/recuperacion.csv,evidencia_T-19.md 2.3
+kube-vip,nuevo (apiserver local),k3s,media,450.0,5,corridas en que migró la VIP del plano de control,5/5,,analysis/salidas/2026-11-02_recuperacion/recuperacion.csv,evidencia_T-19.md 2.3
+kube-vip,nuevo (apiserver local),k3s,media,450.0,5,"restablecimiento de la API, mediana (s)",19.3,,analysis/salidas/2026-11-02_recuperacion/recuperacion.csv,evidencia_T-19.md 2.3
+kube-vip,nuevo (apiserver local),microk8s,media,450.0,5,corridas en que migró la VIP del plano de control,5/5,,analysis/salidas/2026-11-02_recuperacion/recuperacion.csv,evidencia_T-19.md 2.3
+kube-vip,nuevo (apiserver local),microk8s,media,450.0,5,"restablecimiento de la API, mediana (s)",18.4,,analysis/salidas/2026-11-02_recuperacion/recuperacion.csv,evidencia_T-19.md 2.3
+diseño estadístico,sesiones separadas (2026-10-28),,idle,,3,diferencia MicroK8s − K3s (W),0.0,,data/pilotos/2026-10-28_<dist>,evidencia_retroalimentacion3.md 9.5
+diseño estadístico,sesiones separadas (2026-10-28),,media,450.0,3,diferencia MicroK8s − K3s (W),0.009,,data/pilotos/2026-10-28_<dist>,evidencia_retroalimentacion3.md 9.5
+diseño estadístico,sesiones separadas (2026-10-28),,alta,900.0,3,diferencia MicroK8s − K3s (W),0.055,,data/pilotos/2026-10-28_<dist>,evidencia_retroalimentacion3.md 9.5
+diseño estadístico,sesiones separadas (2026-11-02),,idle,,3,diferencia MicroK8s − K3s (W),-1.592,,data/pilotos/2026-11-02_<dist>,evidencia_retroalimentacion3.md 9.5
+diseño estadístico,sesiones separadas (2026-11-02),,media,450.0,3,diferencia MicroK8s − K3s (W),-1.884,,data/pilotos/2026-11-02_<dist>,evidencia_retroalimentacion3.md 9.5
+diseño estadístico,sesiones separadas (2026-11-02),,alta,900.0,3,diferencia MicroK8s − K3s (W),-1.937,,data/pilotos/2026-11-02_<dist>,evidencia_retroalimentacion3.md 9.5
+diseño estadístico,bloques pareados (campaña),,idle,,8,"diferencia MicroK8s − K3s (W), media por bloque",0.085,0.029,analysis/salidas/2026-11-22_campana/celdas.csv,resultados_campana.md 1
+diseño estadístico,bloques pareados (campaña),,media,,8,"diferencia MicroK8s − K3s (W), media por bloque",0.062,0.023,analysis/salidas/2026-11-22_campana/celdas.csv,resultados_campana.md 1
+diseño estadístico,bloques pareados (campaña),,alta,,8,"diferencia MicroK8s − K3s (W), media por bloque",0.081,0.037,analysis/salidas/2026-11-22_campana/celdas.csv,resultados_campana.md 1
+fallo del nodo que aloja el pod de NGINX,Etapa 3: el pod se movía fuera del nodo que cae,,,,,,sin datos versionados,,caso no medido en la Etapa 3,evidencia_retroalimentacion3.md 5.4
+fallo del nodo que aloja el pod de NGINX,E9.7: el pod queda en el nodo que cae,k3s,media,450,4,"caída de la aplicación, mediana (s)",302.9,,analysis/salidas/2026-11-26_fallo_pod/fallo_pod_resumen.csv,evidencia_E9.md 4b
+fallo del nodo que aloja el pod de NGINX,E9.7: el pod queda en el nodo que cae,microk8s,media,450,4,"caída de la aplicación, mediana (s)",302.8,,analysis/salidas/2026-11-26_fallo_pod/fallo_pod_resumen.csv,evidencia_E9.md 4b
+factor del diagnóstico del desfase,ningún factor cumple la regla: la causa queda no resuelta y la campaña sigue sin cambios,,,,,,"salto localizado en: cpu -0.88 W, cpu +1.86 W",,analysis/salidas/2026-11-27_diagnostico/decision.json,evidencia_E6.md

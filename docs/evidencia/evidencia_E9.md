@@ -1,6 +1,6 @@
 # Evidencia E9 (Etapa 4): complementarios
 
-Estado al 18-nov-2026. Los scripts de E9.1 a E9.4 se escribieron antes de la campaña y se probaron con datos versionados de la Etapa 3. E9.1 y E9.4 se ejecutan sobre la campaña; E9.5 y E9.6 siguen pendientes.
+Estado al 27-nov-2026: E9.1 a E9.5 y E9.7 hechos; E9.6 en borrador. Los scripts de E9.1 a E9.4 se escribieron antes de la campaña (18-nov) y se probaron con datos versionados de la Etapa 3.
 
 ## 1. E9.1 · Integridad de las corridas con fallo (T-25.3)
 
@@ -76,14 +76,21 @@ Entrega una tabla en formato largo (`antes_despues.csv`). Cada fila trae su fuen
 | Boost de CPU, reposo del host sin VMs | 2,514 W (n = 9 ventanas) | 2,605 W (n = 9) | `data/reposo/` |
 | Aplicación de referencia | estática con `500m` (900 y 1600 rps) | SHA-256 ×300 con `2000m` (450 y 900 rps). Los valores por distribución y escenario están en el CSV. | `data/pilotos/2026-10-27_<dist>`, `…/2026-10-28_<dist>` |
 | kube-vip | original (K3s, 19-oct): VIP sin migrar en 0 de 1 corridas, API restablecida a los 93,7 s | contra el apiserver local: la VIP migró en 16 de 16 corridas (100 y 450 rps); mediana de la API de 18,4 a 21,7 s | `analysis/salidas/*recuperacion*/recuperacion.csv` |
-| Diseño estadístico | muestras independientes | diferencias por bloque | sin datos versionados: simulación de `evidencia_T-21.md` 4.3 |
-| Factor del diagnóstico | — | — | pendiente del 19-nov. El script lee `decision.json` si existe en `analysis/salidas/*diagnostico*/`. |
+| Diseño estadístico (diferencia MicroK8s − K3s en idle / media / alta) | sesiones separadas, misma configuración: 0,000 / +0,009 / +0,055 W el 28-oct y −1,592 / −1,884 / −1,937 W el 2-nov. El signo y la magnitud dependen de la sesión. | bloques pareados (campaña, 8 bloques): +0,085 / +0,062 / +0,081 W, con sd entre bloques de 0,029 / 0,023 / 0,037 W | `data/pilotos/2026-10-28_<dist>`, `…/2026-11-02_<dist>`, `analysis/salidas/2026-11-22_campana/celdas.csv` |
+| Fallo del nodo que aloja el pod | no medido: el protocolo movía el pod fuera del nodo que cae | caída de la aplicación de 302,9 s (K3s) y 302,8 s (MicroK8s), mediana de 4 corridas | `analysis/salidas/2026-11-26_fallo_pod/fallo_pod_resumen.csv` |
+| Diagnóstico del desfase | causa desconocida; saltos de hasta ≈ 1,9 W entre sesiones | ningún factor cumple la regla, pero el salto está localizado en la CPU fuera de los núcleos (−0,88 y +1,86 W) | `analysis/salidas/2026-11-27_diagnostico/decision.json` |
 
 **Límites de la comparación.**
 - Las condiciones de antes y después no tienen las mismas tasas. La tabla compara condiciones, no efectos aislados.
 - En el boost apagado del 26-oct, media tiene una sd de 1,095 W por el salto de nivel documentado en `evidencia_T-20.md` 7.4.
 
-**Prueba:** el autotest verifica el tope del boost activo frente al apagado, que la VIP original no migró y que la fila sin datos no lleva valor.
+**Prueba:** el autotest verifica tres cosas: el tope del boost activo frente al apagado, que la VIP original no migró y que la diferencia entre sesiones separadas varía más de 10 veces la sd entre bloques pareados. También verifica que la caída con el pod en el nodo caído supera los 250 s.
+
+**Actualización del 27-nov** (`analysis/salidas/2026-11-27_antes_despues/`):
+- Antes, la fila del diseño estadístico decía «sin datos versionados». Ahora se calcula con los pilotos de la Etapa 3 y las celdas de la campaña.
+- Se agregó la fila del pod en el nodo caído.
+- La fila del diagnóstico ahora lee el texto y la localización del 27-nov. Antes leía una clave inexistente y volcaba el JSON completo.
+- Las 35 filas anteriores son idénticas a las de `2026-11-22_antes_despues/`.
 
 ## 4. E9.4 · Capacidad máxima (`k6/calibracion/capacidad.py`, T-24.5)
 
@@ -95,20 +102,18 @@ Hace 3 pasadas de `k6.calibracion.calibrar` con `--tasas 800,…,1300` y `--segu
 - Autotest: un fallo intermedio con un escalón sostenido después.
 - `--resumir` sobre las calibraciones del 27-oct reproduce `ultima_tasa_sostenida`: 1100 rps en K3s y 1000 rps en MicroK8s.
 
-**Procedimiento** (martes 24, o antes si hay tiempo). Lo ejecuta el usuario desde la consola de texto, en modo medición, con un clúster a la vez:
+**Procedimiento** (ejecutado el 27-nov desde la consola de texto, en modo medición, con un clúster a la vez):
 
 ```
 sudo /usr/local/sbin/tesis-modo-medicion entrar
-DESPLIEGUE_REGISTRO=data/calibracion/despliegue_k3s.jsonl k6/operacion/despliegue.sh k3s construir 400
+DESPLIEGUE_REGISTRO=data/calibracion/despliegue_k3s.jsonl k6/operacion/despliegue.sh k3s construir 600
 python3 -m k6.calibracion.capacidad --distribucion k3s
-DESPLIEGUE_REGISTRO=data/calibracion/despliegue_k3s.jsonl k6/operacion/despliegue.sh k3s destruir 400
+DESPLIEGUE_REGISTRO=data/calibracion/despliegue_k3s.jsonl k6/operacion/despliegue.sh k3s destruir 600
 # lo mismo con microk8s
 sudo /usr/local/sbin/tesis-modo-medicion salir
 ```
 
 **Tiempo.** Cada pasada tiene 6 escalones de 60 s, con 20 s de pausa: unos 8 min. Las 3 pasadas toman unos 25 min por distribución, más la construcción y la destrucción.
-
-**Qué devolver:** `data/calibracion/<fecha>_<dist>/` y la salida en pantalla.
 
 **Resultados (27-nov, en modo medición, después de reiniciar el equipo).** Sesiones `data/calibracion/2026-11-27_k3s/` y `2026-11-27_microk8s/`, 3 pasadas cada una sobre el mismo clúster (ciclo 600). Las construcciones tomaron 394 s (K3s) y 1160 s (MicroK8s), dentro de los rangos de la campaña. Registro en `data/calibracion/despliegue_<dist>.jsonl`.
 
@@ -213,7 +218,7 @@ Entrega la mediana y el rango por distribución y, como apoyo, Mann–Whitney ex
 - **Figura:** `figura_fallo_pod.pdf`. Es la misma línea de tiempo que la de recuperación de la campaña (`analysis/figuras.py`, `fig_recuperacion`), con tres elementos más: la franja de la aplicación no disponible, el desalojo y el pod nuevo Ready. No reemplaza a la figura de la campaña, que sigue siendo la de la familia pre-registrada de recuperación (pod fuera del nodo caído, retención de 120 s).
 - **Alcance:** es una sola configuración (1 réplica, tolerancias por defecto, 450 rps). Con 2 réplicas o con `tolerationSeconds` menor, la caída cambiaría; queda como trabajo futuro.
 
-## 5. Pendiente
+## 5. Estado de E9.5 y E9.6
 
 - E9.5: hecho el 27-nov (`docs/reproducibilidad.md`). Desde un clon limpio, el análisis de la campaña y de E9.7 se reproduce byte a byte (con la caché de latencia versionada), y ambos clústeres se construyen, hacen una corrida corta y se destruyen. Se corrigieron los README.
 - E9.6: borrador hecho el 26-nov en `docs/matriz_requisitos.md` (35 requisitos: 28 cumplidos, 4 con desviación y 3 pendientes, los de contraste con nube pública, que se resuelven en el informe). Falta revisar la redacción final.

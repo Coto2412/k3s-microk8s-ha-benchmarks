@@ -13,6 +13,7 @@ Comparo K3s y MicroK8s en Alta Disponibilidad (3 nodos) sobre un único host fí
 - Etapa 4: campaña pre-registrada [`plan-campana-v1`](docs/preregistro/plan-campana-v1.md) ejecutada (8 bloques pareados, 96 corridas normales y 16 con fallo, todas válidas) y analizada.
   - Resultados: [`resultados_campana.md`](docs/evidencia/resultados_campana.md). Desviaciones: [`desviaciones.md`](docs/preregistro/desviaciones.md).
   - Complementarios (fallo con el pod en el nodo caído y capacidad máxima): [`evidencia_E9.md`](docs/evidencia/evidencia_E9.md). Diagnóstico del desfase de ≈ 1 W: [`evidencia_E6.md`](docs/evidencia/evidencia_E6.md).
+  - Incorporación de la retroalimentación de la Etapa 3: [`retroalimentacion_incorporada.md`](docs/evidencia/retroalimentacion_incorporada.md).
   - Matriz de requisitos: [`matriz_requisitos.md`](docs/matriz_requisitos.md). Reproducibilidad desde un clon limpio: [`reproducibilidad.md`](docs/reproducibilidad.md).
 
 ## Arquitectura

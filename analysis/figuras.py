@@ -109,7 +109,10 @@ def _separar(posiciones, minimo):
     return out
 
 
-def fig_energia_latencia(filas, ruta, rotulo):
+NOTA_EL = "Un punto por repetición; la flecha va del escenario media al alta. La potencia solo es comparable dentro de una sesión."
+
+
+def fig_energia_latencia(filas, ruta, rotulo, nota=NOTA_EL):
     """Potencia frente a p95 de la fase estable: un punto por repetición y una flecha de `media` a `alta` en cada distribución."""
     plt, halo = _mpl()
     fig, ax = plt.subplots(figsize=(ANCHO, 4.1))
@@ -156,8 +159,7 @@ def fig_energia_latencia(filas, ruta, rotulo):
     ax.set_ylabel("Potencia media del paquete (W)")
     ax.grid(color=GUIA, lw=0.6)
     _leyenda_dist(plt, fig, loc="upper left", bbox_to_anchor=(0.0, 1.0))
-    fig.text(0.0, 0.0, "Un punto por repetición; la flecha va del escenario media al alta. La potencia solo es comparable dentro de una sesión.",
-             fontsize=7.5, color=TINTA2, va="bottom")
+    fig.text(0.0, 0.0, nota, fontsize=7.5, color=TINTA2, va="bottom")
     _guardar(plt, fig, ruta, rotulo)
 
 
