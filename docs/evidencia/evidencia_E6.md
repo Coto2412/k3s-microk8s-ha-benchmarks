@@ -305,3 +305,66 @@ sudo /usr/local/sbin/tesis-modo-medicion salir
 - **Paso 2, ciclos con fclk (B):** abortado en la tercera ventana del ciclo 1 por reloj sin converger tras `salir`/`entrar` (node1 a 6 ms y node2 a 29 ms; umbral de 5 ms). El factor se restauró (`auto`). Las ventanas válidas dieron 4,71 a 4,72 W con fclk en 1333 MHz y socclk en 780 MHz.
 - **Veredicto con la regla de 2.7:** no se puede aplicar, porque B quedó incompleto: no alcanzó un evento que cambiara el nivel. La parte descriptiva sí responde la pregunta: el nivel cambió 0,7 W con fclk constante, así que **el nivel de fclk no es el mecanismo**. Se descarta fclk y la causa sigue no resuelta. No se repite B.
 - **Patrón que se mantiene:** el salto aparece después de un `salir`/`entrar`, aunque no en todos, y no durante una sesión continua. La campaña entra una sola vez por jornada, así que no tiene ese evento dentro de un bloque.
+
+### 2.9 Localización del salto y tres intervenciones (27-nov, exploratorio, fuera de la campaña)
+
+**Revisión de los datos del 18 y 19-nov antes de diseñar.** Entre los tres niveles (≈ 4,1, 4,9 y 5,8 W) no cambia la actividad del host: interrupciones locales y de función, salidas de KVM, CPU de QEMU, ni las interrupciones de la NVMe, la Wi-Fi y la iGPU. KSM tampoco explica el salto. El 18-nov había ≈ 664 000 páginas compartidas tanto a 4,9 W (base) como a 4,1 W (ciclos 1 a 3), y el 19-nov el salto de 0,7 W ocurrió con 0 a 129 páginas. Lo que se ve es un cambio discreto de estado en el paquete, no más trabajo.
+
+**Qué cambió (`k6/lib/recursos.py`, `k6/diagnostico/huella.py`, `k6/diagnostico/diagnostico_desfase.py`, `analysis/diagnostico.py`):**
+- **Desglose del SMU:** el muestreo cada 2 s lee `gpu_metrics` (formato 2, sin root) y registra la potencia de CPU (núcleos y L3), del SoC y de cada uno de los 8 núcleos, en mW. Antes solo se tenía la PPT, en W enteros. Ejemplo en reposo, sin clúster: CPU 2,09 W y SoC 1,08 W.
+- **Huella del host** al inicio y al final de cada ventana (`huella.py`, solo lectura):
+  - CPU: EPP, límites y gobernador por núcleo, prefcore, perfil de plataforma, boost y C-states desactivados;
+  - dispositivos: política ASPM, `power/control` y `runtime_status` de cada dispositivo PCI y USB, ahorro de energía de la Wi-Fi y rfkill;
+  - pantalla: DPMS de cada salida, brillo y `bl_power`;
+  - iGPU: nivel activo de sclk, mclk, fclk, socclk y dcefclk, y nivel forzado;
+  - memoria y servicios: THP y servicios en ejecución.
+- **Intervenciones nuevas** en `--fase abab`. Cada una guarda el estado original y lo restaura en el `finally`:
+  - `aspm`: B es la política `powersupersave`.
+  - `pcipm`: B pone `power/control = auto` en todos los dispositivos PCI y USB, salvo la iGPU, la fábrica de datos y el complejo raíz.
+  - `wifi`: B invierte el ahorro de energía de la Wi-Fi (`iw dev wlp3s0 set power_save`).
+- **Verificación de la restauración:** `python3 -m k6.diagnostico.huella guardar|comparar <archivo>` compara solo lo configurable. Sale con código 1 si algo quedó distinto.
+
+**Regla, fijada antes de medir** (`analysis/diagnostico.py`):
+- **Localización.** Se aplica a las fases sin intervención, es decir, a todas salvo abab. En cada salto de al menos 0,3 W entre condiciones seguidas, el bloque del SMU (CPU o SoC) queda localizado si su cambio, con el mismo signo, explica al menos el 70 % del cambio de RAPL.
+- **Variable candidata:** la que es constante dentro de cada una de las dos condiciones y cambia entre ellas.
+- **Intervenciones:** misma regla que en 2.3.
+
+**Secuencia.** Provoca los eventos que gatillaron el salto antes (salir y entrar, reinicio de las VMs, reconstrucción) y después aplica las intervenciones. Las órdenes exactas se entregan aparte. Son unas 3 h 15 min.
+
+| Paso | Qué | Duración |
+|---|---|---|
+| 0 | Reinicio del equipo, `entrar`, huella inicial, clúster K3s (ciclo 300) | ≈ 10 min |
+| 1 | `ciclos --ciclos 4`: base y 4 `salir`/`entrar`, con 3 ventanas de 180 s cada uno | ≈ 60 min |
+| 2 | `reinicio`: apagar y encender las VMs, 3 ventanas | ≈ 15 min |
+| 3 | `abab` de `aspm`, `pcipm` y `wifi`: 2 ventanas por condición y 60 s de calentamiento | ≈ 85 min |
+| 4 | `reconstruccion --ciclos 1` (ciclo 301), que deja el clúster destruido | ≈ 25 min |
+| 5 | Análisis, comparación con la huella inicial y `salir` | ≈ 2 min |
+
+**Límites:** si el salto no aparece en los pasos 1, 2 y 4, la localización queda sin datos, pero las intervenciones se evalúan igual. La potencia de CPU y SoC del SMU es una estimación del firmware, no una medición independiente de RAPL, y no suma el paquete: en el simulacro, con el clúster arriba, CPU 2,48 W + SoC 1,09 W = 3,57 W, frente a ≈ 5,0 W de RAPL. Si un salto no cae en CPU ni en SoC (bloque «ninguno»), está en ese resto no desglosado (por ejemplo, la interfaz de memoria).
+
+**Prueba (27-nov, `--simulacro`, fuera de la medición, K3s ciclo 999 en un registro temporal).** `abab` con emulatorpin y `ciclos` de 1 ciclo, con ventanas de 10 s: cada ventana guarda la huella al inicio y al final, y el muestreo trae `cpu_media_w`, `soc_media_w` y `nucleos_media_w`. Con un salto artificial (+0,8 W en RAPL, +0,7 W en SoC y ASPM distinto) sobre una copia de esos datos, el análisis da «bloque soc» y la candidata `aspm`. Las intervenciones escriben en /sys como root, así que no se pudieron probar aquí; el procedimiento empieza con una prueba de escritura y restauración de las tres.
+
+### 2.10 Resultado de la localización (27-nov)
+
+Se corrió completo, desde la consola de texto y en modo medición, con K3s, sin abortos. Datos en `data/diagnostico/2026-11-27/` y análisis en `analysis/salidas/2026-11-27_diagnostico/`. El kernel fue `7.0.0-44-generic`, instalado esa mañana por las actualizaciones automáticas; la campaña y los diagnósticos anteriores usaron `7.0.0-43`. Al final, la huella no tenía diferencias en lo configurable, así que las tres intervenciones se restauraron.
+
+**El salto se reprodujo, con los mismos tres niveles del 18-nov:**
+
+| Condición | RAPL | CPU (SMU) | Suma de los 8 núcleos | CPU fuera de los núcleos | SoC |
+|---|---|---|---|---|---|
+| base y ciclo 1 | 4,80 a 4,82 W | 2,41 W | 1,18 W | 1,22 W | 1,08 a 1,09 W |
+| ciclos 2 a 4 (tras el 2.º `salir`/`entrar`) | 4,09 a 4,14 W | 1,49 a 1,55 W | 1,09 a 1,23 W | 0,31 a 0,39 W | 1,08 a 1,09 W |
+| reinicio de las VMs, intervenciones y reconstrucción | 5,49 a 5,70 W | 3,25 a 3,43 W | 1,12 a 1,30 W | 2,08 a 2,19 W | 1,08 a 1,09 W |
+
+**Veredicto con la regla de 2.9:**
+- **Localización:** los dos saltos (−0,668 W entre los ciclos 1 y 2, y +1,581 W entre el ciclo 4 y el reinicio) quedan en el bloque **CPU**. Su cambio, −0,88 W y +1,86 W, supera el 70 % del cambio de RAPL. El SoC no se mueve (±0,01 W).
+- **Dentro de la CPU, el salto no está en los núcleos:** la suma de los 8 núcleos queda entre 1,1 y 1,3 W en los tres niveles. Lo que cambia es la parte de la CPU fuera de los núcleos, que toma tres valores discretos (≈ 0,3, 1,2 y 2,1 W). En este procesador, esa parte es la caché L3 y el resto del complejo de núcleos (CCX).
+- **Candidata:** la regla marca `dpm.sclk` (reloj de la iGPU, de 200 a 400 MHz) en el primer salto, pero se queda en 400 MHz en el segundo, que va en sentido contrario. No acompaña a los niveles, así que se descarta como explicación. En el segundo salto no cambió ninguna variable de la huella.
+- **Intervenciones:** `aspm` y `wifi` quedan descartadas (|B − A| < 0,1 W en ambos pares). `pcipm` queda no concluyente: +0,003 W en el par 1 y −0,148 W en el par 2. La baja del par 2 no está en la parte fuera de los núcleos, que se mantuvo en 2,15 W.
+
+**Lectura.**
+- El desfase de ≈ 1 W es un **estado discreto del complejo de núcleos fuera de los núcleos** (L3/CCX), que cambia con eventos (`salir`/`entrar`, reinicio de las VMs, reconstrucción) y se mantiene fijo entre ellos.
+- **No lo explican:** el SoC, la iGPU, la memoria (mclk), fclk, socclk, ASPM, la gestión de energía de los dispositivos PCI y USB, la Wi-Fi, la actividad del host, los C-states de los núcleos, la frecuencia media ni KSM.
+- El fenómeno es el mismo con los kernels `7.0.0-43` (18 y 19-nov) y `7.0.0-44` (27-nov).
+- **El mecanismo exacto sigue sin identificar.** Las variables que lo podrían mostrar, el reloj de la L3 (`current_l3clk` en `gpu_metrics`) y las peticiones CPPC por núcleo (MSR), no se registraron. Quedan como trabajo futuro.
+- **Implicación para la campaña:** el estado se fija en el arranque o en un evento y se mantiene durante la sesión. Eso es coherente con que la campaña, con una sola entrada al modo medición por jornada y las dos distribuciones dentro del mismo bloque, no mostrara el salto.

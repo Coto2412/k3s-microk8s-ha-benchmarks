@@ -2,7 +2,7 @@
 
 Todo se lee fuera de la fase estable y de la ventana de RAPL; un error queda en el JSON y no detiene la corrida.
 """
-import glob, re, subprocess, sys, time
+import glob, re, statistics, struct, subprocess, sys, time
 import threading
 import xml.etree.ElementTree as ET
 
@@ -145,12 +145,27 @@ def _ppt_w():
         return None
 
 
+def potencias_smu(datos):
+    """gpu_metrics v2.x (APU): potencia de CPU, SoC y por núcleo en W, según el SMU. 0xFFFF = no informado."""
+    if len(datos) < 64 or datos[2] != 2:
+        return {}
+    v = [None if x == 0xFFFF else round(x / 1000, 3) for x in struct.unpack_from("<12H", datos, 40)]
+    return {"cpu_w": v[1], "soc_w": v[2], "nucleos_w": v[4:]}
+
+
+def _smu():
+    try:
+        return potencias_smu(open(f"{GPU}/gpu_metrics", "rb").read())
+    except OSError:
+        return {}
+
+
 def muestra_host():
     """Una muestra local y barata: solo /proc y /sys, sin SSH."""
     m, v = _meminfo(), _vmstat()
     return {"t": round(time.time(), 3), "memavailable_mb": m["MemAvailable"] // 1024, "swapfree_mb": m["SwapFree"] // 1024,
             "pswpin": v.get("pswpin"), "pswpout": v.get("pswpout"), "temperatura_C": _temp_c(), "frecuencia_mhz": _frec_mhz(),
-            "fclk_mhz": _nivel_mhz("fclk"), "socclk_mhz": _nivel_mhz("socclk"), "ppt_w": _ppt_w()}
+            "fclk_mhz": _nivel_mhz("fclk"), "socclk_mhz": _nivel_mhz("socclk"), "ppt_w": _ppt_w(), **_smu()}
 
 
 class Muestreador(threading.Thread):
@@ -205,6 +220,13 @@ def resumen_muestreo(muestras, t0, t1, umbral_mb):
                 r["fase_estable"][k] = {str(x): round(xs.count(x) / len(xs), 3) for x in sorted(set(xs))}
         if any(s.get("ppt_w") is not None for s in est):
             r["fase_estable"]["ppt_media_w"] = med(s.get("ppt_w") for s in est)
+        for k in ("cpu_w", "soc_w"):  # desglose del SMU (exploratorio, desfase)
+            if any(s.get(k) is not None for s in est):
+                r["fase_estable"][k.replace("_w", "_media_w")] = round(statistics.mean(s[k] for s in est if s.get(k) is not None), 3)
+        nuc = [s["nucleos_w"] for s in est if s.get("nucleos_w")]
+        if nuc:
+            r["fase_estable"]["nucleos_media_w"] = [round(statistics.mean(x[i] for x in nuc if x[i] is not None), 3)
+                                                    if any(x[i] is not None for x in nuc) else None for i in range(len(nuc[0]))]
     return r
 
 
@@ -275,6 +297,11 @@ def autotest():
     assert r["memoria_bajo_umbral"] and r["memavailable_min_mb"] == 900, r
     assert r["fase_estable"] == {"muestras": 2, "memavailable_min_mb": 900, "pswpin_paginas": 1, "pswpout_paginas": 3,
                                  "temperatura_media_C": 52, "temperatura_max_C": 52, "frecuencia_media_mhz": 1900}, r
+    smu = potencias_smu(struct.pack("<HBB28xQ12H", 128, 2, 2, 0, 5, 2093, 1082, 0xFFFF, 32, 2, 60, 2, 2, 777, 2, 62) + bytes(64))
+    assert smu == {"cpu_w": 2.093, "soc_w": 1.082, "nucleos_w": [0.032, 0.002, 0.06, 0.002, 0.002, 0.777, 0.002, 0.062]}, smu
+    assert potencias_smu(bytes(64)) == {}
+    r3 = resumen_muestreo([dict(x, cpu_w=c, soc_w=1.0, nucleos_w=[c, None]) for x, c in zip(ms, (1.0, 2.0, 4.0))], 10, 20, 1024)
+    assert r3["fase_estable"]["cpu_media_w"] == 3.0 and r3["fase_estable"]["nucleos_media_w"] == [3.0, None], r3
     avisos = []
     mu = Muestreador(0.2, aborto_mb=10**9, al_abortar=lambda: avisos.append(1))
     mu.start()

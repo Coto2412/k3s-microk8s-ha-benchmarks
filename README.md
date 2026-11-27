@@ -3,14 +3,17 @@
 Proyecto de título — Ingeniería Civil Informática, Universidad Católica de Temuco.
 Autor: José Ignacio Delpino Muñoz.
 
-Comparo K3s y MicroK8s en Alta Disponibilidad (3 nodos) sobre un único host físico con recursos limitados. Mido la energía que consume el host (RAPL, vía Scaphandre) y el rendimiento de cada plataforma bajo carga controlada. Solo corre un clúster a la vez, para no mezclar la energía de ambas en una medición.
+Comparo K3s y MicroK8s en Alta Disponibilidad (3 nodos) sobre un único host físico con recursos limitados. Mido la potencia del paquete del procesador según RAPL (con Scaphandre como contraste) y el rendimiento de cada plataforma bajo carga controlada. Solo corre un clúster a la vez, para no mezclar la energía de ambas en una medición.
 
 **Pregunta de investigación:** ¿cómo difieren K3s y MicroK8s en HA en la energía contabilizada por el host y en su rendimiento bajo carga controlada, y qué compromisos entre eficiencia y resiliencia se observan?
 
 ## Estado
 
 - Etapas 1 (problema), 2 (diseño) y 3 (implementación) entregadas. Resultados y anomalías de la Etapa 3 en [`docs/evidencia/`](docs/evidencia/), en especial [`evidencia_T-20.md`](docs/evidencia/evidencia_T-20.md) y [`evidencia_T-22.md`](docs/evidencia/evidencia_T-22.md).
-- Etapa 4 (en curso): preparación de la campaña definitiva. Hecho: etiqueta `distribution` sin playbook entre tramos y ayudantes de root ([`evidencia_E1-E2.md`](docs/evidencia/evidencia_E1-E2.md)). Pendiente: instrumentación integrada, ejecutor de campaña, diagnóstico del desfase, pre-registro, campaña y análisis.
+- Etapa 4: campaña pre-registrada [`plan-campana-v1`](docs/preregistro/plan-campana-v1.md) ejecutada (8 bloques pareados, 96 corridas normales y 16 con fallo, todas válidas) y analizada.
+  - Resultados: [`resultados_campana.md`](docs/evidencia/resultados_campana.md). Desviaciones: [`desviaciones.md`](docs/preregistro/desviaciones.md).
+  - Complementarios (fallo con el pod en el nodo caído y capacidad máxima): [`evidencia_E9.md`](docs/evidencia/evidencia_E9.md). Diagnóstico del desfase de ≈ 1 W: [`evidencia_E6.md`](docs/evidencia/evidencia_E6.md).
+  - Matriz de requisitos: [`matriz_requisitos.md`](docs/matriz_requisitos.md). Reproducibilidad desde un clon limpio: [`reproducibilidad.md`](docs/reproducibilidad.md).
 
 ## Arquitectura
 
@@ -73,7 +76,10 @@ k6/operacion/despliegue.sh <k3s|microk8s> destruir <ciclo>
 
 `despliegue.sh` encadena `terraform apply`, `limpia_fingerprint.sh` y el playbook del clúster, y registra los tiempos por fase en `data/despliegue/despliegue_<distribución>.jsonl` (o en `$DESPLIEGUE_REGISTRO` si está definida, como en la campaña y las pruebas). Los pasos manuales equivalentes están en el README de cada distribución.
 
-Requisitos: libvirt funcionando, Terraform, Ansible, imagen cloud de Ubuntu 24.04 y un `terraform.tfvars` propio con `base_image` y `cluster_user`. Llaves, `tfvars`, `tfstate` e `inventory.ini` no se versionan.
+Requisitos (versiones con las que se probó):
+- Ubuntu 24.04 con libvirt 10.0, Terraform 1.16 y Ansible (paquete completo, core 2.21; usa `community.general`). Python 3.12 para `k6/` y `analysis/`, con las versiones de `analysis/requirements.txt`, que son las de los paquetes `python3-*` de Ubuntu 24.04: `sudo apt install python3-matplotlib python3-numpy python3-pandas python3-scipy python3-statsmodels`.
+- Imagen cloud de Ubuntu 24.04: `https://cloud-images.ubuntu.com/noble/current/noble-server-cloudimg-amd64.img`. La usada en la campaña tiene SHA-256 `6a81c37564db9b1ee84e141922625e1d7c5b389b99bb3c572e0243607d5bb4d2`; `current` cambia con el tiempo.
+- En cada `<dist>HA/`, la llave `keys/key` y un `terraform/terraform.tfvars` propio con `base_image` y `cluster_user` (ver el README de cada distribución). Llaves, `tfvars`, `tfstate` e `inventory.ini` no se versionan.
 
 ### 2. Preparar el host
 
@@ -136,13 +142,15 @@ cat data/campana/diario/estado_actual.json                # avance sin entrar a 
 
 Análisis pre-registrado (`docs/preregistro/plan-campana-v1.md`): `python3 -m analysis.campana.todo --datos data/campana --salida analysis/salidas/<fecha>_campana`.
 
-## Protocolo experimental (diseño)
+Los resultados crudos de k6 (`data/k6-crudo/`) no se versionan por tamaño. La latencia de cada corrida se reproduce desde la caché versionada: hay que copiar `analysis/salidas/2026-11-22_campana/cache_latencia.json` a la carpeta de salida antes de correr el análisis. Así, todas las salidas salen idénticas a las versionadas (ver [`reproducibilidad.md`](docs/reproducibilidad.md)).
 
-- Carga abierta (`ramping-arrival-rate`) generada por k6 en el host: ascenso 30 s, fase estable 3 min (única ventana de medición), descenso 30 s.
-- Escenarios: `idle`, `media` (50 % de la tasa de saturación) y `alta` (justo bajo la saturación).
-- Diseño contrabalanceado en dos bloques (K3s→MicroK8s y MicroK8s→K3s), 5 repeticiones por distribución y bloque; el número queda sujeto a análisis de potencia.
+## Protocolo experimental
+
+- Carga abierta (`ramping-arrival-rate`) generada por k6 en el host: estabilización 120 s, ascenso 30 s, fase estable 180 s (única ventana de medición), descenso 30 s.
+- Escenarios: `idle` (sin tráfico), `media` (450 rps) y `alta` (900 rps), iguales en ambas distribuciones.
+- 8 bloques pareados: en cada bloque, un tramo por distribución en orden sorteado, con el clúster construido desde cero, 2 repeticiones por escenario y una corrida con fallo.
 - Solo se falla 1 de 3 nodos a la vez para conservar quórum.
-- Análisis: Shapiro-Wilk, t de Student/Welch o Mann-Whitney U, delta de Cliff o d de Cohen, corrección de Holm.
+- Análisis: Wilcoxon exacto pareado por bloque, corrección de Holm, Hodges-Lehmann, TOST con margen de ±5 % y modelo mixto de sensibilidad. El detalle está en el pre-registro.
 
 ## Diferencias entre K3s y MicroK8s
 
@@ -158,10 +166,10 @@ Análisis pre-registrado (`docs/preregistro/plan-campana-v1.md`): `python3 -m an
 
 - Un único host físico; con SMT, cada VM comparte núcleo físico con su hilo hermano.
 - El canal `1.36/stable` de MicroK8s no es una versión exacta; queda fija después del primer install.
-- La imagen base de Ubuntu no tiene checksum registrado.
+- La imagen base de Ubuntu se registra solo por su SHA-256: `current` cambia y la URL no fija una versión.
 - Con `svc_election: "false"` el nodo que sostiene las VIP depende de qué pod toma el *lease*; cada repetición lo registra en sus metadatos.
 - El NGINX estático no exigía al nodo: con límite `500m` el techo era el estrangulamiento del pod y con `2000m` el generador k6. Apliqué la contingencia SHA-256 de la Etapa 2 (njs, N = 300, valor inicial sin otros probados); detalle en `evidencia_T-20.md`, secciones 6.5 y 6.6.
-- Entre sesiones de medición distintas la potencia absoluta del host cambia en torno a 1 W con la misma carga (curvas paralelas); dentro de una sesión la desviación es ≤0,03 W. Causa sin identificar; detalle en `evidencia_T-20.md`, sección 7.4.
+- Entre sesiones de medición distintas la potencia absoluta del host cambia en torno a 1 W con la misma carga (curvas paralelas); dentro de una sesión la desviación es ≤0,03 W. El salto está en la CPU fuera de los núcleos (L3/CCX) y aparece con eventos (`salir`/`entrar`, reinicio de las VMs, reconstrucción). El mecanismo exacto no está identificado. El diseño pareado por bloque lo neutraliza. Detalle en `evidencia_T-20.md` §7.4 y `evidencia_E6.md` §2.10.
 - El contador RAPL se desborda cada ~8500 s a 7,7 W; el orquestador lo corrige, pero el análisis debe corregir también las muestras crudas de Scaphandre.
 - La política de reloj acepta un desfase del host de hasta 100 ms respecto a NTP (VMs ≤5 ms respecto al host).
 

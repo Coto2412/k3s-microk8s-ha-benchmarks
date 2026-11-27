@@ -1,0 +1,366 @@
+{
+  "esquema": 1,
+  "tipo": "calibracion",
+  "distribucion": "k3s",
+  "parametros": {
+    "tasas": "800,900,1000,1100,1200,1300",
+    "rampa": 5,
+    "estable": 60,
+    "recorte": 10,
+    "pausa": 20,
+    "pre_vus": 100,
+    "max_vus": 400,
+    "cpus": "0,1",
+    "objetivo": "http://192.168.100.150:80/"
+  },
+  "nota": "capacidad m\u00e1xima T-24.5, pasada 3/3, mismo cl\u00faster",
+  "criterio": "Calibraci\u00f3n de tasas (T-20.5): escalones de carga en modelo abierto hasta saturaci\u00f3n; los datos son calibraci\u00f3n, no resultados.",
+  "reloj_antes": {
+    "host": {
+      "Reference ID": "40B00D84 (ntp1.scl.cl.hojmark.net)",
+      "Stratum": "3",
+      "System time": "0.002111561 seconds fast of NTP time",
+      "Last offset": "+0.003144625 seconds",
+      "Leap status": "Normal"
+    },
+    "vms": {
+      "192.168.100.11": {
+        "Reference ID": "C0A86401 (coto-thinkpad-t14-gen2a)",
+        "Stratum": "4",
+        "System time": "0.000181430 seconds slow of NTP time",
+        "Last offset": "-0.000043841 seconds",
+        "Leap status": "Normal"
+      },
+      "192.168.100.12": {
+        "Reference ID": "C0A86401 (coto-thinkpad-t14-gen2a)",
+        "Stratum": "4",
+        "System time": "0.000204788 seconds slow of NTP time",
+        "Last offset": "-0.000238372 seconds",
+        "Leap status": "Normal"
+      },
+      "192.168.100.13": {
+        "Reference ID": "C0A86401 (coto-thinkpad-t14-gen2a)",
+        "Stratum": "4",
+        "System time": "0.000168432 seconds slow of NTP time",
+        "Last offset": "-0.000150083 seconds",
+        "Leap status": "Normal"
+      }
+    }
+  },
+  "estado_host": {
+    "brillo_pantalla": [
+      [
+        "45656",
+        "65535"
+      ]
+    ],
+    "sesion_grafica_activa": false,
+    "modo_medicion": true,
+    "unidades_fuera_de_la_lista": [],
+    "contenedores": {
+      "veth": [],
+      "lxc_monitor": []
+    },
+    "procesos_top_cpu": [
+      [
+        "qemu-system-x86",
+        "25,5"
+      ],
+      [
+        "qemu-system-x86",
+        "23,5"
+      ],
+      [
+        "qemu-system-x86",
+        "21,6"
+      ],
+      [
+        "top",
+        "2,0"
+      ],
+      [
+        "systemd",
+        "0,0"
+      ],
+      [
+        "kthreadd",
+        "0,0"
+      ],
+      [
+        "pool_workqueue_release",
+        "0,0"
+      ],
+      [
+        "kworker/R-rcu_gp",
+        "0,0"
+      ],
+      [
+        "kworker/R-sync_wq",
+        "0,0"
+      ],
+      [
+        "kworker/R-kvfree_rcu_reclaim",
+        "0,0"
+      ]
+    ],
+    "perfil_energia": "balanced",
+    "boost_cpu": "0",
+    "memoria_disponible_mb": 5691,
+    "presion_memoria_some_avg60": "0.00",
+    "frecuencia_max_khz": "1901000",
+    "epp_cpu0": "balance_performance",
+    "perfil_plataforma": "balanced",
+    "corriente_alterna": true,
+    "gobernador_cpu": "powersave",
+    "temperatura_cpu_C": 50.0,
+    "carga_1min": 1.40576171875,
+    "ufw_habilitado": false,
+    "politica": {
+      "boost_cpu": 0,
+      "ip_host": "192.168.100.1",
+      "perfil_energia": "balanced",
+      "reloj": {
+        "espera_max_s": 180,
+        "umbral_host_ms": 100,
+        "umbral_vm_ms": 5
+      },
+      "servicios_requeridos": [
+        "chrony.service",
+        "node_exporter.service",
+        "prometheus.service",
+        "scaphandre.service",
+        "ssh.service"
+      ],
+      "unidades_permitidas": [
+        "chrony\\.service",
+        "node_exporter\\.service",
+        "prometheus\\.service",
+        "scaphandre\\.service",
+        "ssh\\.service",
+        "NetworkManager(-dispatcher)?\\.service",
+        "wpa_supplicant\\.service",
+        "dbus\\.(service|socket)",
+        "polkit\\.service",
+        "power-profiles-daemon\\.service",
+        "rsyslog\\.service",
+        "syslog\\.socket",
+        "networkd-dispatcher\\.service",
+        "(serial-)?getty@.*\\.service",
+        "user(-runtime-dir)?@.*\\.service",
+        "systemd-.*",
+        "(lib)?virt.*",
+        "dm-event\\.socket",
+        "lvm2-.*",
+        "uuidd\\.socket"
+      ]
+    }
+  },
+  "motivos_estado": [],
+  "pod": {
+    "uid": "01aeff2e-6428-4694-a580-ba2a7f944f4b",
+    "nodo_ip": "192.168.100.12"
+  },
+  "pasos": [
+    {
+      "n": 1,
+      "tasa_pedida": 800.0,
+      "k6_rc": 0,
+      "t_tramo": [
+        1795789315.1,
+        1795789365.1
+      ],
+      "segundos": 50,
+      "tasa_aplicada": 794.9,
+      "fallidas": 0,
+      "solicitudes": 39744,
+      "descartadas": 0,
+      "p95_mediana_ms": 3.676,
+      "p99_mediana_ms": 6.938,
+      "p99_max_ms": 16.459,
+      "pod_cpu_nucleos": 0.819,
+      "pod_periodos": 663,
+      "pod_periodos_estrangulados": 0,
+      "vus_max": 100,
+      "cpu_vms": {
+        "192.168.100.12:9100": 0.4714,
+        "192.168.100.13:9100": 0.051,
+        "192.168.100.11:9100": 0.1325
+      },
+      "cpu_generador": 0.2129,
+      "crudo": {
+        "archivo": "data/k6-crudo/calibracion/2026-11-27_k3s/calib_k3s_20261127T112139_p01_800rps.json.gz",
+        "sha256": "825d7b6eeaee0ca109ac557c10ac766e2911c3a144211d6474ba0f9f82a1c985"
+      },
+      "motivos_falla": []
+    },
+    {
+      "n": 2,
+      "tasa_pedida": 900.0,
+      "k6_rc": 0,
+      "t_tramo": [
+        1795789418.3,
+        1795789468.3
+      ],
+      "segundos": 50,
+      "tasa_aplicada": 896.8,
+      "fallidas": 0,
+      "solicitudes": 44841,
+      "descartadas": 0,
+      "p95_mediana_ms": 4.576,
+      "p99_mediana_ms": 7.835,
+      "p99_max_ms": 47.01,
+      "pod_cpu_nucleos": 1.053,
+      "pod_periodos": 664,
+      "pod_periodos_estrangulados": 0,
+      "vus_max": 100,
+      "cpu_vms": {
+        "192.168.100.12:9100": 0.6185,
+        "192.168.100.13:9100": 0.0504,
+        "192.168.100.11:9100": 0.1412
+      },
+      "cpu_generador": 0.2532,
+      "crudo": {
+        "archivo": "data/k6-crudo/calibracion/2026-11-27_k3s/calib_k3s_20261127T112139_p02_900rps.json.gz",
+        "sha256": "515d6ee870979a893456e9dc2cbda5bc9d1d97e0623f5a5752611f1f96d88060"
+      },
+      "motivos_falla": []
+    },
+    {
+      "n": 3,
+      "tasa_pedida": 1000.0,
+      "k6_rc": 0,
+      "t_tramo": [
+        1795789521.7,
+        1795789571.7
+      ],
+      "segundos": 50,
+      "tasa_aplicada": 999.7,
+      "fallidas": 0,
+      "solicitudes": 49986,
+      "descartadas": 0,
+      "p95_mediana_ms": 6.014,
+      "p99_mediana_ms": 9.171,
+      "p99_max_ms": 47.141,
+      "pod_cpu_nucleos": 1.307,
+      "pod_periodos": 663,
+      "pod_periodos_estrangulados": 0,
+      "vus_max": 100,
+      "cpu_vms": {
+        "192.168.100.12:9100": 0.6193,
+        "192.168.100.13:9100": 0.0507,
+        "192.168.100.11:9100": 0.13
+      },
+      "cpu_generador": 0.3107,
+      "crudo": {
+        "archivo": "data/k6-crudo/calibracion/2026-11-27_k3s/calib_k3s_20261127T112139_p03_1000rps.json.gz",
+        "sha256": "b9451d37d0b13623e2bd8a1c778d802c56c48ce1a0e28b669aaf4f641d6f1f61"
+      },
+      "motivos_falla": []
+    },
+    {
+      "n": 4,
+      "tasa_pedida": 1100.0,
+      "k6_rc": 0,
+      "t_tramo": [
+        1795789625.4,
+        1795789675.4
+      ],
+      "segundos": 50,
+      "tasa_aplicada": 1097.6,
+      "fallidas": 0,
+      "solicitudes": 54880,
+      "descartadas": 0,
+      "p95_mediana_ms": 9.449,
+      "p99_mediana_ms": 13.346,
+      "p99_max_ms": 56.038,
+      "pod_cpu_nucleos": 1.556,
+      "pod_periodos": 663,
+      "pod_periodos_estrangulados": 0,
+      "vus_max": 103,
+      "cpu_vms": {
+        "192.168.100.12:9100": 0.7977,
+        "192.168.100.13:9100": 0.0513,
+        "192.168.100.11:9100": 0.1454
+      },
+      "cpu_generador": 0.2704,
+      "crudo": {
+        "archivo": "data/k6-crudo/calibracion/2026-11-27_k3s/calib_k3s_20261127T112139_p04_1100rps.json.gz",
+        "sha256": "3847a6fcb71ee79712b4e24184f4213270851e94da959adf342b713bd8d75735"
+      },
+      "motivos_falla": []
+    },
+    {
+      "n": 5,
+      "tasa_pedida": 1200.0,
+      "k6_rc": 0,
+      "t_tramo": [
+        1795789729.6,
+        1795789779.6
+      ],
+      "segundos": 50,
+      "tasa_aplicada": 1102.8,
+      "fallidas": 0,
+      "solicitudes": 55140,
+      "descartadas": 4734,
+      "p95_mediana_ms": 366.346,
+      "p99_mediana_ms": 373.662,
+      "p99_max_ms": 424.865,
+      "pod_cpu_nucleos": 1.775,
+      "pod_periodos": 663,
+      "pod_periodos_estrangulados": 0,
+      "vus_max": 400,
+      "cpu_vms": {
+        "192.168.100.12:9100": 0.9791,
+        "192.168.100.13:9100": 0.0483,
+        "192.168.100.11:9100": 0.159
+      },
+      "cpu_generador": 0.3254,
+      "crudo": {
+        "archivo": "data/k6-crudo/calibracion/2026-11-27_k3s/calib_k3s_20261127T112139_p05_1200rps.json.gz",
+        "sha256": "4ceba42d60600977f60ab14abf6b4044a26de9242fb35940339d50cc717dd91f"
+      },
+      "motivos_falla": [
+        "tasa aplicada < 99 % de la pedida",
+        "VUs \u2265 80 % de maxVUs (solicitudes acumuladas en vuelo; no distingue entre generador y plataforma)"
+      ]
+    },
+    {
+      "n": 6,
+      "tasa_pedida": 1300.0,
+      "k6_rc": 0,
+      "t_tramo": [
+        1795789833.7,
+        1795789883.7
+      ],
+      "segundos": 50,
+      "tasa_aplicada": 1113.1,
+      "fallidas": 0,
+      "solicitudes": 55654,
+      "descartadas": 9329,
+      "p95_mediana_ms": 385.531,
+      "p99_mediana_ms": 386.745,
+      "p99_max_ms": 428.709,
+      "pod_cpu_nucleos": 1.766,
+      "pod_periodos": 664,
+      "pod_periodos_estrangulados": 0,
+      "vus_max": 400,
+      "cpu_vms": {
+        "192.168.100.12:9100": 0.8535,
+        "192.168.100.13:9100": 0.0517,
+        "192.168.100.11:9100": 0.1475
+      },
+      "cpu_generador": 0.2761,
+      "crudo": {
+        "archivo": "data/k6-crudo/calibracion/2026-11-27_k3s/calib_k3s_20261127T112139_p06_1300rps.json.gz",
+        "sha256": "3d07ce675ae52b96c0368dafdca180acba7493c10cb93f22fe4882556b516f1d"
+      },
+      "motivos_falla": [
+        "tasa aplicada < 99 % de la pedida",
+        "VUs \u2265 80 % de maxVUs (solicitudes acumuladas en vuelo; no distingue entre generador y plataforma)"
+      ]
+    }
+  ],
+  "ultima_tasa_sostenida": 1100.0,
+  "limite_por_generador": false,
+  "limite_por_contenedor": false
+}

@@ -97,12 +97,14 @@ En las 16, la secuencia de eventos y las demás fuentes cumplen. Los umbrales no
 - **Lectura.**
   - El protocolo de la campaña contuvo el desfase: reinicio antes de cada jornada, una sola activación del modo medición por jornada y construcción desde cero en cada tramo.
   - La variación residual entre construcciones (hasta ≈ 0,07 W) es común a ambas distribuciones dentro de un bloque, y el diseño pareado la absorbe.
-  - La causa del salto sigue como limitación declarada.
+  - La causa del salto sigue como limitación declarada, pero ya está localizada. El 27-nov (`evidencia_E6.md` §2.10) el salto se reprodujo y quedó en la CPU fuera de los núcleos (L3/CCX), con tres niveles discretos (≈ 0,3, 1,2 y 2,1 W). No cambiaron los núcleos, el SoC, la iGPU, la memoria, ASPM, la gestión de energía PCI/USB ni la Wi-Fi.
 
 ## 6. Complementarios
 
 - **Complejidad** (`2026-11-22_complejidad/`): sin cambios respecto de `evidencia_E9.md` §2.
 - **Antes y después** (`2026-11-22_antes_despues/`): la fila del factor del diagnóstico ahora lee `decision.json` («ningún factor cumple la regla»).
+- **Fallo con el pod en el nodo caído** (E9.7, 26-nov): la aplicación cae ≈ 303 s en ambas distribuciones (`evidencia_E9.md` §4b).
+- **Capacidad máxima** (E9.4, 27-nov): K3s sostiene 1100 rps en las 3 pasadas y MicroK8s 1000 rps (1100 en una). El límite es la CPU de la VM, no el generador ni la cuota del pod (`evidencia_E9.md` §4).
 
 ## 7. Figuras
 

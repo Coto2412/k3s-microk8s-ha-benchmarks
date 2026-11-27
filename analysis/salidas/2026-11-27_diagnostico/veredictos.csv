@@ -1,0 +1,4 @@
+factor,archivo,A1,B1,A2,B2,dif_par1_W,dif_par2_W,dif_media_abs_W,veredicto
+aspm,abab_aspm_k3s_20261127T1434.json,5.671,5.6325,5.6245,5.6465,-0.0385,0.022,0.0302,descartado
+pcipm,abab_pcipm_k3s_20261127T1627.json,5.625,5.6275,5.6365,5.489,0.0025,-0.1475,0.075,no concluyente
+wifi,abab_wifi_k3s_20261127T1700.json,5.6375,5.6585,5.6355,5.7,0.021,0.0645,0.0427,descartado

@@ -16,10 +16,17 @@ reconstrucción sin factor (A) y con fclk en B (relojes del SoC fijos):
 - si en A es ≥ 0,3 W y en B es ≤ 0,1 W, fclk fija el nivel (se propone fijarlo en el modo medición);
 - en otro caso, fclk no fija el nivel.
 Además se informa si el nivel de fclk acompaña a los cambios de nivel en A (descriptivo, no decide).
+
+Localización (fijada el 27-nov antes de medir; fases sin intervención, es decir, todas salvo abab): en cada salto de al menos
+0,3 W entre condiciones seguidas, el bloque del SMU (CPU o SoC) queda localizado si su cambio, con el mismo signo, explica al
+menos el 70 % del cambio de RAPL. Una variable de la huella es candidata si es constante dentro de cada una de las dos
+condiciones y cambia entre ellas.
 """
 import argparse, csv, glob, json, os, statistics, sys
 
 MUEVE_W, DESCARTA_W, IGUALES_W = 0.3, 0.1, 0.05
+FRACCION_BLOQUE = 0.7
+VOLATILES = ("gpu_ocupada_pct", "vcn_ocupada_pct", "anon_huge_kb")  # cambian de muestra en muestra
 
 
 def media(xs):
@@ -38,7 +45,10 @@ def condiciones(archivos):
                 for nivel, fr in (((v.get("muestreo") or {}).get("fase_estable") or {}).get("fclk_mhz") or {}).items():
                     fc[nivel] = fc.get(nivel, 0) + fr / len(c["ventanas"])
             modal = max(fc, key=fc.get) if fc else None
+            smu = {k: media([x for v in c["ventanas"] if (x := ((v.get("muestreo") or {}).get("fase_estable") or {}).get(k)) is not None])
+                   for k in ("cpu_media_w", "soc_media_w")}
             filas.append({"fclk_modal_mhz": modal, "fclk_frac_modal": round(fc[modal], 3) if modal else None,
+                          "t_inicio": c["ventanas"][0]["t_inicio"] if c["ventanas"] else None, **smu,
                           "archivo": os.path.basename(f), "fase": d["fase"], "factor": d.get("factor") or "",
                           "condicion": c["condicion"], "n": len(w), "media_W": media(w),
                           "sd_W": round(statistics.stdev(w), 4) if len(w) > 1 else None,
@@ -118,6 +128,55 @@ def prueba_fclk(filas):
             "fclk_acompana_los_niveles": acompana}
 
 
+def aplanar(d, p=""):
+    out = {}
+    for k, v in d.items():
+        if isinstance(v, dict):
+            out |= aplanar(v, f"{p}{k}.")
+        elif not k in VOLATILES:
+            out[p + k] = json.dumps(v) if isinstance(v, list) else v
+    return out
+
+
+def constantes(huellas):
+    """Variables de la huella con el mismo valor en todas las fotos de una condición."""
+    hs = [aplanar(h) for h in huellas if h]
+    if not hs:
+        return {}
+    return {k: v for k, v in hs[0].items() if all(h.get(k) == v for h in hs[1:])}
+
+
+def huellas_por_condicion(archivos):
+    out = {}
+    for f in archivos:
+        for c in json.load(open(f))["condiciones"]:
+            out[(os.path.basename(f), c["condicion"])] = constantes([v.get(k) for v in c["ventanas"] for k in ("huella_inicio", "huella_fin")])
+    return out
+
+
+def localizar(filas, huellas):
+    """Saltos ≥ 0,3 W entre condiciones seguidas sin intervención, con el bloque del SMU y las variables candidatas."""
+    sec = sorted((f for f in filas if f["fase"] != "abab" and f["n"] and f["t_inicio"]), key=lambda f: f["t_inicio"])
+    out = []
+    for x, y in zip(sec, sec[1:]):
+        d = y["media_W"] - x["media_W"]
+        if abs(d) < MUEVE_W:
+            continue
+        r = {"desde": f"{x['archivo']}:{x['condicion']}", "hasta": f"{y['archivo']}:{y['condicion']}", "dif_rapl_W": round(d, 4)}
+        bloques = []
+        for b in ("cpu", "soc"):
+            if x.get(f"{b}_media_w") is not None and y.get(f"{b}_media_w") is not None:
+                db = y[f"{b}_media_w"] - x[f"{b}_media_w"]
+                r[f"dif_{b}_W"] = round(db, 4)
+                if db * d > 0 and abs(db) >= FRACCION_BLOQUE * abs(d):
+                    bloques.append(b)
+        r["bloque"] = "+".join(bloques) or ("sin datos del SMU" if "dif_cpu_W" not in r else "ninguno")
+        hx, hy = huellas.get((x["archivo"], x["condicion"]), {}), huellas.get((y["archivo"], y["condicion"]), {})
+        r["candidatas"] = {k: [hx[k], hy[k]] for k in sorted(set(hx) & set(hy)) if hx[k] != hy[k]}
+        out.append(r)
+    return out
+
+
 def escribir(ruta, filas):
     if not filas:
         return
@@ -153,6 +212,14 @@ def autotest():
     pf[-1]["media_W"] = 6.5
     assert prueba_fclk(pf)["veredicto"] == "fclk no fija el nivel"
     assert prueba_fclk(pf[:3]) is None
+    loc = [dict(fila("cic", "ciclos", "", c, w), t_inicio=t, cpu_media_w=cp, soc_media_w=so)
+           for c, w, t, cp, so in (("base", 4.9, 1, 2.0, 1.1), ("ciclo1", 4.92, 2, 2.0, 1.1), ("ciclo2", 4.1, 3, 1.95, 0.4),
+                                   ("ciclo3", 4.12, 4, 1.96, 0.41))]
+    loc.append(dict(fila("ab", "abab", "aspm", "B1", 3.0), t_inicio=5))
+    h = {("cic", "ciclo1"): constantes([{"aspm": "default", "pci": {"x": "on"}, "gpu_ocupada_pct": "1"}, {"aspm": "default", "pci": {"x": "on"}, "gpu_ocupada_pct": "2"}]),
+         ("cic", "ciclo2"): constantes([{"aspm": "default", "pci": {"x": "auto"}}, {"aspm": "otra", "pci": {"x": "auto"}}])}
+    r = localizar(loc, h)
+    assert len(r) == 1 and r[0]["bloque"] == "soc" and r[0]["candidatas"] == {"pci.x": ["on", "auto"]}, r
     print("autotest ok")
 
 
@@ -163,11 +230,13 @@ def main():
     ap.add_argument("--datos", required=True, help="data/diagnostico/<fecha>")
     ap.add_argument("--salida", required=True)
     a = ap.parse_args()
-    archivos = sorted(f for f in glob.glob(os.path.join(a.datos, "*.json")))
+    archivos = sorted(f for f in glob.glob(os.path.join(a.datos, "*.json")) if "condiciones" in json.load(open(f)))  # sin huella_inicial.json
     filas = condiciones(archivos)
     ver = veredictos(filas)
     dec = decision(ver, filas)
     pf = prueba_fclk(filas)
+    loc = localizar(filas, huellas_por_condicion(archivos))
+    dec["localizacion"] = loc
     if pf:
         dec["prueba_fclk"] = pf
     os.makedirs(a.salida, exist_ok=True)
@@ -179,6 +248,9 @@ def main():
     for v in ver:
         print(f"{v['factor']:11} {v['veredicto']:15} {v.get('dif_par1_W', '')} {v.get('dif_par2_W', '')}")
     print(dec["texto"])
+    for r in loc:
+        print(f"salto {r['dif_rapl_W']:+.3f} W {r['desde']} -> {r['hasta']}: bloque {r['bloque']} "
+              f"(CPU {r.get('dif_cpu_W')}, SoC {r.get('dif_soc_W')}); candidatas: {list(r['candidatas']) or 'ninguna'}")
     if pf:
         print(f"prueba fclk: {pf['veredicto']} (rango A {pf['rango_A_W']} W, B {pf['rango_B_W']} W; fclk acompaña: {pf['fclk_acompana_los_niveles']})")
 

@@ -31,7 +31,7 @@ k3sHA/
 
 ```bash
 cd k3sHA
-ssh-keygen -t ed25519 -f keys/key -N ""
+mkdir -p keys && ssh-keygen -t ed25519 -f keys/key -N ""   # keys/ no se versiona
 cat > terraform/terraform.tfvars <<EOF
 base_image   = "<ruta_a_imagen_ubuntu_24.04>"
 cluster_user = "<usuario_admin>"

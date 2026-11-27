@@ -1,0 +1,49 @@
+{
+  "pasadas": [
+    {
+      "archivo": "data/calibracion/2026-11-27_k3s/calib_k3s_20261127T105938.json",
+      "capacidad_rps": 1100.0,
+      "mayor_sostenido_rps": 1100.0,
+      "motivos_de_falla": [
+        "VUs ≥ 80 % de maxVUs (solicitudes acumuladas en vuelo; no distingue entre generador y plataforma)",
+        "tasa aplicada < 99 % de la pedida"
+      ],
+      "limite_por_generador": false
+    },
+    {
+      "archivo": "data/calibracion/2026-11-27_k3s/calib_k3s_20261127T111038.json",
+      "capacidad_rps": null,
+      "mayor_sostenido_rps": 1100.0,
+      "motivos_de_falla": [
+        "VUs ≥ 80 % de maxVUs (solicitudes acumuladas en vuelo; no distingue entre generador y plataforma)",
+        "tasa aplicada < 99 % de la pedida"
+      ],
+      "limite_por_generador": false
+    },
+    {
+      "archivo": "data/calibracion/2026-11-27_k3s/calib_k3s_20261127T112139.json",
+      "capacidad_rps": 1100.0,
+      "mayor_sostenido_rps": 1100.0,
+      "motivos_de_falla": [
+        "VUs ≥ 80 % de maxVUs (solicitudes acumuladas en vuelo; no distingue entre generador y plataforma)",
+        "tasa aplicada < 99 % de la pedida"
+      ],
+      "limite_por_generador": false
+    }
+  ],
+  "capacidad_mediana_rps": 1100.0,
+  "rango_rps": [
+    1100.0,
+    1100.0
+  ],
+  "mismo_cluster": true,
+  "distribucion": "k3s",
+  "tasas": [
+    800,
+    900,
+    1000,
+    1100,
+    1200,
+    1300
+  ]
+}

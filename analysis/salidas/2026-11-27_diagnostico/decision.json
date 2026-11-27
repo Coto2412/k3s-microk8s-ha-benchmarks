@@ -1,0 +1,29 @@
+{
+ "factor": null,
+ "texto": "ningún factor cumple la regla: la causa queda no resuelta y la campaña sigue sin cambios",
+ "localizacion": [
+  {
+   "desde": "ciclos_k3s_20261127T1317.json:ciclo1",
+   "hasta": "ciclos_k3s_20261127T1317.json:ciclo2",
+   "dif_rapl_W": -0.6676,
+   "dif_cpu_W": -0.8833,
+   "dif_soc_W": 0.01,
+   "bloque": "cpu",
+   "candidatas": {
+    "dpm.sclk": [
+     "200Mhz",
+     "400Mhz"
+    ]
+   }
+  },
+  {
+   "desde": "ciclos_k3s_20261127T1317.json:ciclo4",
+   "hasta": "reinicio_k3s_20261127T1419.json:reinicio1",
+   "dif_rapl_W": 1.5813,
+   "dif_cpu_W": 1.8606,
+   "dif_soc_W": 0.007,
+   "bloque": "cpu",
+   "candidatas": {}
+  }
+ ]
+}

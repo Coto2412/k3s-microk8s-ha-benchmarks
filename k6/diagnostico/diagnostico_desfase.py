@@ -10,6 +10,7 @@ Se lanza como usuario desde la consola de texto, sin otras aplicaciones abiertas
   python3 -m k6.diagnostico.diagnostico_desfase --distribucion k3s --fase reinicio                    # virsh shutdown/start, Ready, 3 idle
   sudo python3 -m k6.diagnostico.diagnostico_desfase --distribucion k3s --fase confirmacion --factor ksm --ciclos 2  # reconstruccion con el factor B
   sudo python3 -m k6.diagnostico.diagnostico_desfase --distribucion k3s --fase ciclos --factor fclk   # salir/entrar con el factor B
+  sudo python3 -m k6.diagnostico.diagnostico_desfase --distribucion k3s --fase abab --factor aspm     # aspm|pcipm|wifi (27-nov)
 
 reconstruccion y confirmacion destruyen el clúster de la distribución si está arriba y lo dejan destruido.
 
@@ -18,6 +19,7 @@ El script no decide la causa: el veredicto lo escribo después, con el análisis
 """
 import argparse, glob, json, os, subprocess, sys, time
 
+from k6.diagnostico.huella import WIFI, huella, wifi_power_save
 from k6.lib import estado_host, fallo, instrumentacion, recursos
 from k6.lib.comun import RAIZ, IPS_NODOS, RAPL, delta_rapl, leer_rapl
 from k6.medicion import tramo
@@ -41,6 +43,18 @@ def _wr(ruta, valor):
     open(ruta, "w").write(str(valor))
 
 
+def _wr_todos(valores):
+    """Escribe todos aunque alguno falle (para que restaurar no se detenga a mitad) y falla al final si hubo errores."""
+    errores = []
+    for f, v in valores.items():
+        try:
+            _wr(f, v)
+        except OSError as e:
+            errores.append(f"{f}: {e}")
+    if errores:
+        raise OSError("; ".join(errores))
+
+
 def factor(nombre):
     """(estado original, aplicar B, restaurar A, necesita root). A es el estado original; B, el cambio."""
     if nombre == "ksm":
@@ -58,6 +72,18 @@ def factor(nombre):
         r = f"{recursos.GPU}/power_dpm_force_performance_level"
         o = _rd(r)
         return o, lambda: _wr(r, "high"), lambda: _wr(r, o), True
+    if nombre == "aspm":  # B = política PCIe más agresiva
+        r = "/sys/module/pcie_aspm/parameters/policy"
+        o = _rd(r).split("[")[1].split("]")[0]
+        return o, lambda: _wr(r, "powersupersave"), lambda: _wr(r, o), True
+    if nombre == "pcipm":  # B = suspensión automática en PCI y USB, salvo la iGPU (pantalla) y los puentes del SoC
+        fs = {f: _rd(f) for f in sorted(glob.glob("/sys/bus/pci/devices/*/power/control") + glob.glob("/sys/bus/usb/devices/*/power/control"))
+              if not any(x in f for x in ("0000:07:00.0", "0000:00:18.", "0000:00:00."))}
+        return fs, lambda: _wr_todos({f: "auto" for f in fs}), lambda: _wr_todos(fs), True
+    if nombre == "wifi":  # B = ahorro de energía de la Wi-Fi invertido
+        o = wifi_power_save()
+        ps = lambda v: subprocess.run(["iw", "dev", WIFI, "set", "power_save", v], check=True, capture_output=True)
+        return o, lambda: ps("off" if o == "on" else "on"), lambda: ps(o), True
     if nombre == "emulatorpin":
         doms = subprocess.run(["virsh", "-c", "qemu:///system", "list", "--name"], capture_output=True, text=True).stdout.split()
         o = {d: subprocess.run(["virsh", "-c", "qemu:///system", "emulatorpin", d], capture_output=True, text=True).stdout.split("*:")[-1].strip() for d in doms}
@@ -102,6 +128,7 @@ def vigilar(acc, pol, t_ini, limite_h, simulacro, esperar_modo=True):
 def ventana(acc, segs, etiqueta, **extra):
     mu = recursos.Muestreador(2.0)
     mu.start()
+    h0 = huella()
     i0 = instrumentacion.leer(acc, IPS_NODOS)
     e0, ta0, tb0 = leer_rapl()
     time.sleep(max(0, tb0 + segs - time.time()))
@@ -110,7 +137,7 @@ def ventana(acc, segs, etiqueta, **extra):
     mu.detener()
     t0, t1 = (ta0 + tb0) / 2, (ta1 + tb1) / 2
     d = delta_rapl(e0, e1, int(_rd(RAPL + "max_energy_range_uj")))
-    w = {"etiqueta": etiqueta, **extra, "t_inicio": round(t0, 3), "t_fin": round(t1, 3), "delta_uj": d,
+    w = {"etiqueta": etiqueta, **extra, "t_inicio": round(t0, 3), "t_fin": round(t1, 3), "delta_uj": d, "huella_inicio": h0, "huella_fin": huella(),
          "potencia_media_W": round(d / 1e6 / (t1 - t0), 3), "desbordamiento": e1 < e0,
          "instrumentacion": instrumentacion.delta(i0, i1),
          "muestreo": recursos.resumen_muestreo(mu.muestras, t0, t1, estado_host.MEM_MIN_MB)}
@@ -122,7 +149,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--distribucion", required=True, choices=["k3s", "microk8s"])
     ap.add_argument("--fase", required=True, choices=["serie", "ciclos", "abab", "reconstruccion", "reinicio", "confirmacion"])
-    ap.add_argument("--factor", choices=["ksm", "cstates", "haltpoll", "emulatorpin", "fclk"])
+    ap.add_argument("--factor", choices=["ksm", "cstates", "haltpoll", "emulatorpin", "fclk", "aspm", "pcipm", "wifi"])
     ap.add_argument("--ventanas", type=int, default=20, help="serie: ventanas consecutivas (20 × 180 s ≈ 1 h)")
     ap.add_argument("--ciclos", type=int, help="ciclos: salir/entrar (3); reconstruccion y confirmacion: construcciones (2); reinicio: reinicios (1)")
     ap.add_argument("--ventanas-por-condicion", type=int, default=3, help="ciclos y abab: ventanas tras cada cambio")

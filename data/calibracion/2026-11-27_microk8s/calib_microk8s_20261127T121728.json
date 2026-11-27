@@ -1,0 +1,369 @@
+{
+  "esquema": 1,
+  "tipo": "calibracion",
+  "distribucion": "microk8s",
+  "parametros": {
+    "tasas": "800,900,1000,1100,1200,1300",
+    "rampa": 5,
+    "estable": 60,
+    "recorte": 10,
+    "pausa": 20,
+    "pre_vus": 100,
+    "max_vus": 400,
+    "cpus": "0,1",
+    "objetivo": "http://192.168.100.150:80/"
+  },
+  "nota": "capacidad m\u00e1xima T-24.5, pasada 3/3, mismo cl\u00faster",
+  "criterio": "Calibraci\u00f3n de tasas (T-20.5): escalones de carga en modelo abierto hasta saturaci\u00f3n; los datos son calibraci\u00f3n, no resultados.",
+  "reloj_antes": {
+    "host": {
+      "Reference ID": "40B00D84 (ntp1.scl.cl.hojmark.net)",
+      "Stratum": "3",
+      "System time": "0.002505732 seconds fast of NTP time",
+      "Last offset": "+0.005422104 seconds",
+      "Leap status": "Normal"
+    },
+    "vms": {
+      "192.168.100.11": {
+        "Reference ID": "C0A86401 (coto-thinkpad-t14-gen2a)",
+        "Stratum": "4",
+        "System time": "0.000000020 seconds slow of NTP time",
+        "Last offset": "+0.000020903 seconds",
+        "Leap status": "Normal"
+      },
+      "192.168.100.12": {
+        "Reference ID": "C0A86401 (coto-thinkpad-t14-gen2a)",
+        "Stratum": "4",
+        "System time": "0.000000775 seconds fast of NTP time",
+        "Last offset": "+0.000000934 seconds",
+        "Leap status": "Normal"
+      },
+      "192.168.100.13": {
+        "Reference ID": "C0A86401 (coto-thinkpad-t14-gen2a)",
+        "Stratum": "4",
+        "System time": "0.000000867 seconds fast of NTP time",
+        "Last offset": "-0.000001475 seconds",
+        "Leap status": "Normal"
+      }
+    }
+  },
+  "estado_host": {
+    "brillo_pantalla": [
+      [
+        "45656",
+        "65535"
+      ]
+    ],
+    "sesion_grafica_activa": false,
+    "modo_medicion": true,
+    "unidades_fuera_de_la_lista": [],
+    "contenedores": {
+      "veth": [],
+      "lxc_monitor": []
+    },
+    "procesos_top_cpu": [
+      [
+        "qemu-system-x86",
+        "19,8"
+      ],
+      [
+        "qemu-system-x86",
+        "15,8"
+      ],
+      [
+        "qemu-system-x86",
+        "14,9"
+      ],
+      [
+        "ksmd",
+        "1,0"
+      ],
+      [
+        "kworker/13:2-events",
+        "1,0"
+      ],
+      [
+        "top",
+        "1,0"
+      ],
+      [
+        "systemd",
+        "0,0"
+      ],
+      [
+        "kthreadd",
+        "0,0"
+      ],
+      [
+        "pool_workqueue_release",
+        "0,0"
+      ],
+      [
+        "kworker/R-rcu_gp",
+        "0,0"
+      ]
+    ],
+    "perfil_energia": "balanced",
+    "boost_cpu": "0",
+    "memoria_disponible_mb": 1512,
+    "presion_memoria_some_avg60": "0.00",
+    "frecuencia_max_khz": "1901000",
+    "epp_cpu0": "balance_performance",
+    "perfil_plataforma": "balanced",
+    "corriente_alterna": true,
+    "gobernador_cpu": "powersave",
+    "temperatura_cpu_C": 49.4,
+    "carga_1min": 2.2998046875,
+    "ufw_habilitado": false,
+    "politica": {
+      "boost_cpu": 0,
+      "ip_host": "192.168.100.1",
+      "perfil_energia": "balanced",
+      "reloj": {
+        "espera_max_s": 180,
+        "umbral_host_ms": 100,
+        "umbral_vm_ms": 5
+      },
+      "servicios_requeridos": [
+        "chrony.service",
+        "node_exporter.service",
+        "prometheus.service",
+        "scaphandre.service",
+        "ssh.service"
+      ],
+      "unidades_permitidas": [
+        "chrony\\.service",
+        "node_exporter\\.service",
+        "prometheus\\.service",
+        "scaphandre\\.service",
+        "ssh\\.service",
+        "NetworkManager(-dispatcher)?\\.service",
+        "wpa_supplicant\\.service",
+        "dbus\\.(service|socket)",
+        "polkit\\.service",
+        "power-profiles-daemon\\.service",
+        "rsyslog\\.service",
+        "syslog\\.socket",
+        "networkd-dispatcher\\.service",
+        "(serial-)?getty@.*\\.service",
+        "user(-runtime-dir)?@.*\\.service",
+        "systemd-.*",
+        "(lib)?virt.*",
+        "dm-event\\.socket",
+        "lvm2-.*",
+        "uuidd\\.socket"
+      ]
+    }
+  },
+  "motivos_estado": [],
+  "pod": {
+    "uid": "23677629-921c-4715-b445-8f78080d73e0",
+    "nodo_ip": "192.168.100.12"
+  },
+  "pasos": [
+    {
+      "n": 1,
+      "tasa_pedida": 800.0,
+      "k6_rc": 0,
+      "t_tramo": [
+        1795792663.6,
+        1795792713.6
+      ],
+      "segundos": 50,
+      "tasa_aplicada": 799.2,
+      "fallidas": 0,
+      "solicitudes": 39960,
+      "descartadas": 0,
+      "p95_mediana_ms": 4.804,
+      "p99_mediana_ms": 10.415,
+      "p99_max_ms": 104.94,
+      "pod_cpu_nucleos": 0.811,
+      "pod_periodos": 662,
+      "pod_periodos_estrangulados": 0,
+      "vus_max": 100,
+      "cpu_vms": {
+        "192.168.100.11:9100": 0.107,
+        "192.168.100.12:9100": 0.481,
+        "192.168.100.13:9100": 0.1319
+      },
+      "cpu_generador": 0.2303,
+      "crudo": {
+        "archivo": "data/k6-crudo/calibracion/2026-11-27_microk8s/calib_microk8s_20261127T121728_p01_800rps.json.gz",
+        "sha256": "3918027a11447bdfff13fb60447fe1ad3aaa1c73b4acd6db8b26c9198f0dc150"
+      },
+      "motivos_falla": []
+    },
+    {
+      "n": 2,
+      "tasa_pedida": 900.0,
+      "k6_rc": 0,
+      "t_tramo": [
+        1795792767.7,
+        1795792817.7
+      ],
+      "segundos": 50,
+      "tasa_aplicada": 899.6,
+      "fallidas": 0,
+      "solicitudes": 44979,
+      "descartadas": 0,
+      "p95_mediana_ms": 6.601,
+      "p99_mediana_ms": 14.239,
+      "p99_max_ms": 106.044,
+      "pod_cpu_nucleos": 1.047,
+      "pod_periodos": 662,
+      "pod_periodos_estrangulados": 0,
+      "vus_max": 100,
+      "cpu_vms": {
+        "192.168.100.11:9100": 0.1049,
+        "192.168.100.12:9100": 0.6389,
+        "192.168.100.13:9100": 0.1459
+      },
+      "cpu_generador": 0.2707,
+      "crudo": {
+        "archivo": "data/k6-crudo/calibracion/2026-11-27_microk8s/calib_microk8s_20261127T121728_p02_900rps.json.gz",
+        "sha256": "b5e7a2db76926e23c5223a0579e2c7b3473e7ba96faecff6e2cb6ca5d38cc78c"
+      },
+      "motivos_falla": []
+    },
+    {
+      "n": 3,
+      "tasa_pedida": 1000.0,
+      "k6_rc": 0,
+      "t_tramo": [
+        1795792871.6,
+        1795792921.6
+      ],
+      "segundos": 50,
+      "tasa_aplicada": 998.6,
+      "fallidas": 0,
+      "solicitudes": 49930,
+      "descartadas": 21,
+      "p95_mediana_ms": 7.829,
+      "p99_mediana_ms": 12.996,
+      "p99_max_ms": 258.662,
+      "pod_cpu_nucleos": 1.289,
+      "pod_periodos": 662,
+      "pod_periodos_estrangulados": 0,
+      "vus_max": 116,
+      "cpu_vms": {
+        "192.168.100.11:9100": 0.1026,
+        "192.168.100.12:9100": 0.6566,
+        "192.168.100.13:9100": 0.146
+      },
+      "cpu_generador": 0.2577,
+      "crudo": {
+        "archivo": "data/k6-crudo/calibracion/2026-11-27_microk8s/calib_microk8s_20261127T121728_p03_1000rps.json.gz",
+        "sha256": "eb731daf9f063dc42d1f815b9a5bc144d03318a9eb45f21df4bf46c5063efb43"
+      },
+      "motivos_falla": []
+    },
+    {
+      "n": 4,
+      "tasa_pedida": 1100.0,
+      "k6_rc": 0,
+      "t_tramo": [
+        1795792976.2,
+        1795793026.2
+      ],
+      "segundos": 50,
+      "tasa_aplicada": 1071.5,
+      "fallidas": 0,
+      "solicitudes": 53573,
+      "descartadas": 1204,
+      "p95_mediana_ms": 347.342,
+      "p99_mediana_ms": 354.509,
+      "p99_max_ms": 4417.209,
+      "pod_cpu_nucleos": 1.694,
+      "pod_periodos": 663,
+      "pod_periodos_estrangulados": 0,
+      "vus_max": 400,
+      "cpu_vms": {
+        "192.168.100.11:9100": 0.1075,
+        "192.168.100.12:9100": 0.9244,
+        "192.168.100.13:9100": 0.1641
+      },
+      "cpu_generador": 0.3145,
+      "crudo": {
+        "archivo": "data/k6-crudo/calibracion/2026-11-27_microk8s/calib_microk8s_20261127T121728_p04_1100rps.json.gz",
+        "sha256": "dbe9a357bc9681e30b17e82dac04ca1ca042c724a660a15ff73f7750ab927df1"
+      },
+      "motivos_falla": [
+        "tasa aplicada < 99 % de la pedida",
+        "VUs \u2265 80 % de maxVUs (solicitudes acumuladas en vuelo; no distingue entre generador y plataforma)"
+      ]
+    },
+    {
+      "n": 5,
+      "tasa_pedida": 1200.0,
+      "k6_rc": 0,
+      "t_tramo": [
+        1795793080.5,
+        1795793130.5
+      ],
+      "segundos": 50,
+      "tasa_aplicada": 1092.8,
+      "fallidas": 0,
+      "solicitudes": 54639,
+      "descartadas": 5125,
+      "p95_mediana_ms": 386.578,
+      "p99_mediana_ms": 388.714,
+      "p99_max_ms": 539.259,
+      "pod_cpu_nucleos": 1.731,
+      "pod_periodos": 663,
+      "pod_periodos_estrangulados": 0,
+      "vus_max": 400,
+      "cpu_vms": {
+        "192.168.100.11:9100": 0.106,
+        "192.168.100.12:9100": 0.7966,
+        "192.168.100.13:9100": 0.1483
+      },
+      "cpu_generador": 0.2719,
+      "crudo": {
+        "archivo": "data/k6-crudo/calibracion/2026-11-27_microk8s/calib_microk8s_20261127T121728_p05_1200rps.json.gz",
+        "sha256": "8479c0939e14f9aa487bb9223e9deab72ba2ec788169b95f38e797e28431cb6b"
+      },
+      "motivos_falla": [
+        "tasa aplicada < 99 % de la pedida",
+        "VUs \u2265 80 % de maxVUs (solicitudes acumuladas en vuelo; no distingue entre generador y plataforma)"
+      ]
+    },
+    {
+      "n": 6,
+      "tasa_pedida": 1300.0,
+      "k6_rc": 0,
+      "t_tramo": [
+        1795793184.8,
+        1795793234.8
+      ],
+      "segundos": 50,
+      "tasa_aplicada": 1078.6,
+      "fallidas": 0,
+      "solicitudes": 53931,
+      "descartadas": 11063,
+      "p95_mediana_ms": 396.467,
+      "p99_mediana_ms": 401.787,
+      "p99_max_ms": 550.296,
+      "pod_cpu_nucleos": 1.737,
+      "pod_periodos": 664,
+      "pod_periodos_estrangulados": 0,
+      "vus_max": 400,
+      "cpu_vms": {
+        "192.168.100.11:9100": 0.1048,
+        "192.168.100.12:9100": 0.8881,
+        "192.168.100.13:9100": 0.1537
+      },
+      "cpu_generador": 0.3058,
+      "crudo": {
+        "archivo": "data/k6-crudo/calibracion/2026-11-27_microk8s/calib_microk8s_20261127T121728_p06_1300rps.json.gz",
+        "sha256": "8588697833be16f32f9abafc6193eacfcc96ffd46cc572a997e5ef5674df65f4"
+      },
+      "motivos_falla": [
+        "tasa aplicada < 99 % de la pedida",
+        "VUs \u2265 80 % de maxVUs (solicitudes acumuladas en vuelo; no distingue entre generador y plataforma)"
+      ]
+    }
+  ],
+  "ultima_tasa_sostenida": 1000.0,
+  "limite_por_generador": false,
+  "limite_por_contenedor": false
+}

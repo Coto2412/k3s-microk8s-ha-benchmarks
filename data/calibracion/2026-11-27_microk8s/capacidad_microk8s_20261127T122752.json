@@ -1,0 +1,49 @@
+{
+  "pasadas": [
+    {
+      "archivo": "data/calibracion/2026-11-27_microk8s/calib_microk8s_20261127T115522.json",
+      "capacidad_rps": 1000.0,
+      "mayor_sostenido_rps": 1000.0,
+      "motivos_de_falla": [
+        "VUs ≥ 80 % de maxVUs (solicitudes acumuladas en vuelo; no distingue entre generador y plataforma)",
+        "tasa aplicada < 99 % de la pedida"
+      ],
+      "limite_por_generador": false
+    },
+    {
+      "archivo": "data/calibracion/2026-11-27_microk8s/calib_microk8s_20261127T120624.json",
+      "capacidad_rps": 900.0,
+      "mayor_sostenido_rps": 1100.0,
+      "motivos_de_falla": [
+        "VUs ≥ 80 % de maxVUs (solicitudes acumuladas en vuelo; no distingue entre generador y plataforma)",
+        "tasa aplicada < 99 % de la pedida"
+      ],
+      "limite_por_generador": false
+    },
+    {
+      "archivo": "data/calibracion/2026-11-27_microk8s/calib_microk8s_20261127T121728.json",
+      "capacidad_rps": 1000.0,
+      "mayor_sostenido_rps": 1000.0,
+      "motivos_de_falla": [
+        "VUs ≥ 80 % de maxVUs (solicitudes acumuladas en vuelo; no distingue entre generador y plataforma)",
+        "tasa aplicada < 99 % de la pedida"
+      ],
+      "limite_por_generador": false
+    }
+  ],
+  "capacidad_mediana_rps": 1000.0,
+  "rango_rps": [
+    900.0,
+    1000.0
+  ],
+  "mismo_cluster": true,
+  "distribucion": "microk8s",
+  "tasas": [
+    800,
+    900,
+    1000,
+    1100,
+    1200,
+    1300
+  ]
+}

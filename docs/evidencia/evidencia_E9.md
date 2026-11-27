@@ -110,6 +110,23 @@ sudo /usr/local/sbin/tesis-modo-medicion salir
 
 **Qué devolver:** `data/calibracion/<fecha>_<dist>/` y la salida en pantalla.
 
+**Resultados (27-nov, en modo medición, después de reiniciar el equipo).** Sesiones `data/calibracion/2026-11-27_k3s/` y `2026-11-27_microk8s/`, 3 pasadas cada una sobre el mismo clúster (ciclo 600). Las construcciones tomaron 394 s (K3s) y 1160 s (MicroK8s), dentro de los rangos de la campaña. Registro en `data/calibracion/despliegue_<dist>.jsonl`.
+
+| | K3s | MicroK8s |
+|---|---|---|
+| Capacidad (último escalón sostenido antes del primer fallo), por pasada | 1100, — (falla a 800), 1100 | 1000, 900, 1000 |
+| Mayor escalón sostenido, por pasada | 1100, 1100, 1100 | 1000, 1100, 1000 |
+| Primer escalón que falla siempre | 1200 | 1100 (2 de 3 pasadas) y 1200 |
+| Tasa aplicada a 1300 rps pedidos (techo de saturación) | 1103 a 1113 | 1079 a 1096 |
+| p95 a 1000 rps | 6,0 a 9,5 ms | 7,8 a 38,4 ms |
+| CPU del pod en saturación | 1,75 a 1,77 núcleos | 1,72 a 1,74 núcleos |
+
+**Lectura.**
+- **K3s sostiene 1100 rps en las 3 pasadas y MicroK8s, 1000 rps** (1100 en una sola). Se reproducen los valores de la calibración del 27-oct (Etapa 3): 1100 y 1000 rps.
+- **El límite no es el generador** (`limite_por_generador: false`, CPU de k6 entre 0,21 y 0,36) **ni la cuota del pod:** no hubo periodos estrangulados y el pod no pasa de ≈ 1,77 núcleos, por debajo del límite de 2000m. Lo que se satura es la CPU de la VM (2 vCPU), que el pod comparte con los componentes del clúster. MicroK8s deja algo menos de CPU al pod, lo que coincide con su mayor uso de CPU en la campaña (familia secundaria de CPU).
+- **Dos fallos aislados,** que no se repiten en el escalón siguiente: la pasada 2 de K3s falla a 800 rps (248 descartadas, 316 VUs y p95 de 3,6 ms, un transitorio al inicio de la pasada) y la pasada 2 de MicroK8s falla a 1000 rps solo por VUs (p95 de 38 ms), pero sostiene 1100. Por eso la «capacidad» estricta de esas pasadas queda baja, y el mayor escalón sostenido describe mejor el límite.
+- **Alcance:** 3 pasadas sobre un solo clúster por distribución, así que es variabilidad dentro del clúster, no entre construcciones. Escalones de 100 rps: la diferencia real puede ser menor que 100 rps. A 1300 rps pedidos, el techo de MicroK8s queda ≈ 1,5 a 2 % bajo el de K3s.
+
 ## 4b. E9.7 · Fallo del nodo que aloja el pod de NGINX (retroalimentación de la entrega 3)
 
 Es un complementario, fuera del pre-registro: la campaña no se modifica. Mide la reprogramación real del pod cuando cae su nodo. En la campaña, en cambio, el protocolo movía el pod fuera del nodo fallado (`evidencia_retroalimentacion3.md` §5.4).
@@ -198,6 +215,5 @@ Entrega la mediana y el rango por distribución y, como apoyo, Mann–Whitney ex
 
 ## 5. Pendiente
 
-- E9.5: reproducibilidad desde un clon limpio.
-- E9.4: capacidad máxima (opcional).
-- E9.6: matriz de requisitos y evidencia, que necesita los resultados de la campaña para proponer el estado de cada requisito.
+- E9.5: hecho el 27-nov (`docs/reproducibilidad.md`). Desde un clon limpio, el análisis de la campaña y de E9.7 se reproduce byte a byte (con la caché de latencia versionada), y ambos clústeres se construyen, hacen una corrida corta y se destruyen. Se corrigieron los README.
+- E9.6: borrador hecho el 26-nov en `docs/matriz_requisitos.md` (35 requisitos: 28 cumplidos, 4 con desviación y 3 pendientes, los de contraste con nube pública, que se resuelven en el informe). Falta revisar la redacción final.
